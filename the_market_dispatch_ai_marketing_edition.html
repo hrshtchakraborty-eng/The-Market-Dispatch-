@@ -1,0 +1,1892 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Market Dispatch - Global Newspaper Kiosk & AI Marketing Hub</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=JetBrains+Mono:wght@400;600&family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=UnifrakturMaguntia&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            red: '#D92323',
+                            darkRed: '#9B1111',
+                            paper: '#FBF9F4',
+                            paperDark: '#121316',
+                            ink: '#1A1A1A',
+                            accent: '#FFB800',
+                            gold: '#C59B27',
+                            slateBg: '#1A1C23',
+                            purple: '#6366F1'
+                        }
+                    },
+                    fontFamily: {
+                        masthead: ['UnifrakturMaguntia', 'Cinzel', 'serif'],
+                        serif: ['Playfair Display', 'Georgia', 'serif'],
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                        cinzel: ['Cinzel', 'serif']
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        .paper-texture {
+            background-color: #F7F4EA;
+            background-image: radial-gradient(#E2DCC8 0.75px, transparent 0.75px);
+            background-size: 12px 12px;
+        }
+        .dark .paper-texture {
+            background-color: #121316;
+            background-image: radial-gradient(#2A2D35 0.75px, transparent 0.75px);
+            background-size: 12px 12px;
+        }
+        .drop-cap::first-letter {
+            font-family: 'Playfair Display', serif;
+            font-size: 3.8rem;
+            line-height: 0.8;
+            float: left;
+            margin-top: 0.15rem;
+            margin-right: 0.6rem;
+            font-weight: 900;
+            color: #D92323;
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.05);
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #D92323;
+            border-radius: 3px;
+        }
+        .ai-glow {
+            box-shadow: 0 0 20px rgba(99, 102, 241, 0.25);
+        }
+        .shimmer {
+            background: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.4) 50%, rgba(255,255,255,0) 100%);
+            background-size: 200% 100%;
+            animation: shimmer 2s infinite;
+        }
+        @keyframes shimmer {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+    </style>
+</head>
+<body class="paper-texture text-brand-ink dark:text-gray-100 min-h-screen font-sans transition-colors duration-300">
+
+    <!-- Top News Ticker Bar & 24H Refresh Status -->
+    <div class="bg-brand-ink dark:bg-black text-white text-xs font-mono py-2 px-4 border-b border-gray-800">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-2">
+            <div class="flex items-center gap-3 overflow-hidden whitespace-nowrap w-full md:w-auto">
+                <span class="bg-brand-red text-white text-[10px] font-bold px-2 py-0.5 rounded tracking-widest uppercase animate-pulse">24H LIVE WIRE</span>
+                <div id="tickerText" class="truncate font-sans font-medium text-gray-300">
+                    Loading daily live intelligence dispatch...
+                </div>
+            </div>
+            <div class="flex items-center gap-4 shrink-0 text-xs text-gray-400">
+                <span id="refreshCountdown" class="text-brand-accent font-mono flex items-center gap-1">
+                    <i data-lucide="timer" class="w-3.5 h-3.5"></i> Next 24h Refresh: <span id="timerClock">--:--:--</span>
+                </span>
+                <span class="hidden sm:inline">|</span>
+                <button onclick="switchTab('aisuite')" class="text-brand-purple font-bold flex items-center gap-1 hover:underline">
+                    <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> AI Summarizer & Suite
+                </button>
+                <span class="hidden sm:inline">|</span>
+                <span id="liveClock"><i data-lucide="calendar" class="inline w-3 h-3 mr-1"></i>-- --- ----</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Container -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+        <!-- Masthead -->
+        <header class="text-center my-4 border-b-2 border-brand-ink dark:border-gray-700 pb-6">
+            <div class="flex items-center justify-between border-b border-gray-300 dark:border-gray-800 pb-2 mb-4 text-xs font-mono uppercase tracking-wider text-gray-600 dark:text-gray-400">
+                <div id="issueNumberDisplay">Vol. 2 • Issue No. 02</div>
+                <div class="hidden sm:block font-serif italic text-sm">"The Global Journal of Brand Strategy, Newspapers, Magazines & AI Marketing Intelligence"</div>
+                <div>Global Daily Edition • Auto-Refreshes Daily</div>
+            </div>
+
+            <!-- Title -->
+            <div class="relative py-2">
+                <h1 class="font-masthead text-5xl sm:text-7xl md:text-8xl tracking-tight text-brand-ink dark:text-white hover:text-brand-red transition-colors cursor-pointer" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">
+                    The Market Dispatch
+                </h1>
+                <p class="font-serif italic text-base sm:text-lg text-gray-700 dark:text-gray-300 mt-2 max-w-4xl mx-auto">
+                    Real-Time Newspaper Portals • AI Marketing Summarizer • Global Adex Wire • Marketing Magazines Library
+                </p>
+            </div>
+
+            <!-- Category Navigation -->
+            <div class="mt-4 pt-3 border-t-4 border-b-2 border-brand-ink dark:border-gray-200">
+                <nav class="flex flex-wrap items-center justify-center gap-2 sm:gap-4 font-mono text-xs sm:text-sm font-bold uppercase tracking-wider">
+                    <button onclick="switchTab('all')" class="nav-btn active-nav px-3 py-1.5 rounded bg-brand-red text-white" data-tab="all">Front Page</button>
+                    <button onclick="switchTab('newspapers')" class="nav-btn px-3 py-1.5 hover:text-brand-red flex items-center gap-1" data-tab="newspapers">🗞️ Newspaper Kiosk</button>
+                    <button onclick="switchTab('aisuite')" class="nav-btn px-3 py-1.5 text-brand-purple hover:text-brand-red flex items-center gap-1 font-bold" data-tab="aisuite">⚡ AI Marketing Hub</button>
+                    <button onclick="switchTab('magazines')" class="nav-btn px-3 py-1.5 hover:text-brand-red flex items-center gap-1" data-tab="magazines">📚 Marketing Magazines</button>
+                    <button onclick="switchTab('headlines')" class="nav-btn px-3 py-1.5 hover:text-brand-red flex items-center gap-1" data-tab="headlines">📰 News Feed (<span id="totalNewsCount">24</span>)</button>
+                    <button onclick="switchTab('halloffame')" class="nav-btn px-3 py-1.5 hover:text-brand-red" data-tab="halloffame">🏆 Hall of Fame</button>
+                    <button onclick="switchTab('covers')" class="nav-btn px-3 py-1.5 hover:text-brand-red" data-tab="covers">🖼️ Cover Vault</button>
+                    <button onclick="switchTab('livingcanvas')" class="nav-btn px-3 py-1.5 hover:text-brand-red" data-tab="livingcanvas">🏙️ Living Canvas</button>
+                    <button onclick="switchTab('toolbox')" class="nav-btn px-3 py-1.5 hover:text-brand-red" data-tab="toolbox">🔬 Strategy Lab</button>
+                </nav>
+            </div>
+        </header>
+
+        <!-- Interactive Control Bar -->
+        <div class="flex flex-wrap items-center justify-between gap-4 py-3 mb-8 bg-white dark:bg-gray-900 px-4 rounded-lg shadow-sm border border-gray-200 dark:border-gray-800">
+            <div class="flex items-center gap-3 flex-1 min-w-[260px]">
+                <i data-lucide="search" class="w-4 h-4 text-gray-400"></i>
+                <input type="text" id="searchInput" oninput="handleSearch()" placeholder="Search news, magazines, newspapers or AI prompts (e.g. WSJ, Blinkit, Nike, Copy)..." 
+                    class="w-full bg-transparent text-sm focus:outline-none dark:text-white">
+            </div>
+            <div class="flex items-center gap-2 sm:gap-3 text-xs font-mono flex-wrap">
+                <button onclick="openCustomAISummarizer()" class="flex items-center gap-1 px-3 py-1.5 rounded bg-indigo-600 hover:bg-indigo-700 text-white font-bold transition shadow-sm">
+                    <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                    <span>Quick AI Summarizer</span>
+                </button>
+                <button onclick="triggerDailyRefresh(true)" title="Force daily 24H content refresh cycle" class="flex items-center gap-1 px-3 py-1.5 rounded bg-brand-red text-white hover:bg-brand-darkRed transition">
+                    <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                    <span>Sync 24H</span>
+                </button>
+                <button onclick="toggleDarkMode()" class="flex items-center gap-1.5 px-3 py-1.5 rounded border border-gray-300 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-800">
+                    <i data-lucide="moon" class="w-3.5 h-3.5 dark:hidden"></i>
+                    <i data-lucide="sun" class="w-3.5 h-3.5 hidden dark:inline"></i>
+                    <span id="themeText">Dark</span>
+                </button>
+                <button onclick="openBookmarksModal()" class="flex items-center gap-1.5 px-3 py-1.5 rounded bg-brand-ink text-white dark:bg-gray-800 hover:bg-brand-red transition">
+                    <i data-lucide="bookmark" class="w-3.5 h-3.5"></i>
+                    <span>Saved (<span id="savedCount">0</span>)</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- SECTION 1: LEAD HERO STORY -->
+        <section id="section-lead" class="tab-content mb-12">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                
+                <!-- Main Feature Story -->
+                <div class="lg:col-span-8 bg-white dark:bg-gray-900 p-6 sm:p-8 rounded-xl shadow-md border border-gray-200 dark:border-gray-800">
+                    <div class="flex items-center justify-between text-xs font-mono text-brand-red font-bold mb-2">
+                        <span class="uppercase tracking-widest">FRONT PAGE INVESTIGATION • AI & MEDIA</span>
+                        <span class="text-gray-500">8 MIN READ</span>
+                    </div>
+                    <h2 class="font-serif text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-gray-900 dark:text-white leading-tight mb-4 hover:text-brand-red transition cursor-pointer" onclick="openStoryModal('hero-story')">
+                        The Anamorphic Billboard Era: How 3D CGI & Spatial Audio Hijacked Capital Cities Across the Globe
+                    </h2>
+                    
+                    <div class="flex items-center gap-4 text-xs text-gray-500 dark:text-gray-400 mb-6 font-mono border-y border-gray-100 dark:border-gray-800 py-2">
+                        <span>By <strong>Elena Vance</strong>, Chief Media Editor</span>
+                        <span>•</span>
+                        <span>Tokyo / London / New York</span>
+                        <span>•</span>
+                        <button onclick="summarizeStoryModal('hero-story')" class="text-brand-purple font-bold flex items-center gap-1 hover:underline">
+                            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> AI Summarize This
+                        </button>
+                    </div>
+
+                    <!-- Hero Visual -->
+                    <div class="relative group overflow-hidden rounded-lg mb-6 cursor-pointer" onclick="openStoryModal('hero-story')">
+                        <img src="https://images.unsplash.com/photo-1542051841857-5f90071e7989?auto=format&fit=crop&w=1200&q=80" 
+                            alt="Times Square Anamorphic Billboard" 
+                            class="w-full h-80 sm:h-[420px] object-cover group-hover:scale-105 transition duration-700">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent flex flex-col justify-end p-6">
+                            <span class="bg-brand-red text-white text-xs px-2.5 py-1 rounded w-max mb-2 font-mono">3D SPATIAL MEDIA</span>
+                            <p class="text-white text-sm sm:text-base font-serif italic">
+                                "Passersby no longer just look at ads; they dodge hyper-realistic dragons burst out of 8K curved LED screens in Shibuya."
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Article Body Preview -->
+                    <div class="text-gray-800 dark:text-gray-200 text-base leading-relaxed space-y-4 font-serif">
+                        <p class="drop-cap">
+                            Over the past 12 months, outdoor advertising experienced its biggest leap forward since the invention of illuminated neon in the 1920s. From Shibuya Crossing to Times Square and Piccadilly Circus, brands are abandoning flat static vinyl for forced-perspective 3D anamorphic illusions that stop foot traffic in its tracks.
+                        </p>
+                        <p>
+                            What began as novelty tech has now matured into a high-ROI strategy. When Nike launched its Air Max spatial installation in Tokyo, user-generated videos generated over 140 million impressions on TikTok before the campaign even reached traditional broadcast TV.
+                        </p>
+                    </div>
+
+                    <div class="mt-6 flex flex-wrap items-center justify-between border-t border-gray-100 dark:border-gray-800 pt-4 gap-3">
+                        <div class="flex items-center gap-3">
+                            <button onclick="openStoryModal('hero-story')" class="inline-flex items-center gap-2 text-brand-red font-bold text-sm hover:underline">
+                                Read Full Investigation <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                            </button>
+                            <button onclick="summarizeStoryModal('hero-story')" class="inline-flex items-center gap-1.5 px-3 py-1 bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 rounded text-xs font-mono font-bold hover:bg-indigo-100 border border-indigo-200 dark:border-indigo-800 transition">
+                                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> AI Summarize
+                            </button>
+                        </div>
+                        <button onclick="toggleBookmark('hero-story')" class="p-2 rounded hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-500">
+                            <i data-lucide="bookmark" class="w-5 h-5 bookmark-icon-hero-story"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Side Wire Column & Trending Market Pulse -->
+                <div class="lg:col-span-4 space-y-6">
+                    
+                    <!-- Market Wire Widget (Dynamic Content) -->
+                    <div class="bg-brand-paper dark:bg-gray-900 p-5 rounded-xl border-2 border-brand-ink dark:border-gray-700 shadow-sm">
+                        <div class="flex items-center justify-between border-b-2 border-brand-red pb-2 mb-4">
+                            <h3 class="font-mono font-bold text-sm tracking-wider uppercase flex items-center gap-2">
+                                <i data-lucide="zap" class="w-4 h-4 text-brand-red"></i> 24H Global Live Wire
+                            </h3>
+                            <span class="text-[10px] font-mono text-gray-500 bg-emerald-100 dark:bg-emerald-900/50 text-emerald-800 dark:text-emerald-300 px-1.5 py-0.5 rounded">8 STREAMING</span>
+                        </div>
+                        
+                        <div id="dynamicWireContainer" class="space-y-4 font-serif text-sm divide-y divide-gray-200 dark:divide-gray-800 max-h-[580px] overflow-y-auto pr-1 custom-scrollbar">
+                            <!-- Injected dynamically via JS based on 24H refresh -->
+                        </div>
+                    </div>
+
+                    <!-- AI Assistant Card -->
+                    <div class="bg-gradient-to-br from-indigo-900 via-slate-900 to-black text-white p-5 rounded-xl border border-indigo-500/30 shadow-lg relative overflow-hidden">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="bg-indigo-500 text-white text-[10px] font-mono font-bold px-2 py-0.5 rounded uppercase flex items-center gap-1">
+                                <i data-lucide="cpu" class="w-3 h-3"></i> Marketing AI Active
+                            </span>
+                            <span class="text-[10px] font-mono text-indigo-300">v3.4 Flash Engine</span>
+                        </div>
+                        <h4 class="font-serif text-lg font-bold text-white mb-2">Need a 30-Second Summary of Any Marketing News?</h4>
+                        <p class="text-xs text-gray-300 mb-4 leading-relaxed font-sans">
+                            Paste any article or click any headline in The Market Dispatch to extract key executive takeaways, target metrics, and CMO recommendations.
+                        </p>
+                        <button onclick="switchTab('aisuite')" class="w-full py-2 bg-indigo-600 hover:bg-indigo-500 text-white font-mono text-xs font-bold rounded transition flex items-center justify-center gap-2 shadow">
+                            <i data-lucide="sparkles" class="w-4 h-4"></i> Open AI Marketing Suite
+                        </button>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 1.2: NEWSPAPER RESOURCES KIOSK -->
+        <section id="section-newspapers" class="tab-content mb-12">
+            <div class="border-b-2 border-brand-ink dark:border-gray-700 pb-3 mb-6 flex flex-col md:flex-row md:items-center justify-between gap-2">
+                <div>
+                    <h2 class="font-serif text-3xl font-bold uppercase tracking-tight flex items-center gap-2">
+                        🗞️ Direct Newspaper & Media Kiosk
+                    </h2>
+                    <p class="text-xs font-mono text-gray-500">DIRECT LINKS, ONLINE PORTALS & REAL-TIME SUMMARIZERS FOR WORLD-LEADING ADVERTISING NEWSPAPERS</p>
+                </div>
+                <div class="flex items-center gap-2 text-xs font-mono">
+                    <span class="bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 px-2.5 py-1 rounded font-bold">12 Verified Portals</span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="newspaperKioskGrid">
+                <!-- Newspaper Item 1: WSJ CMO Today -->
+                <div class="bg-white dark:bg-gray-900 rounded-xl p-5 border border-gray-200 dark:border-gray-800 shadow-sm hover:shadow-md transition flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="bg-slate-900 text-white font-mono text-[10px] font-bold px-2.5 py-1 rounded uppercase">Wall Street Journal</span>
+                            <span class="text-xs font-mono text-gray-400">Global / US</span>
+                        </div>
+                        <h3 class="font-serif text-xl font-bold mb-2">WSJ CMO Today</h3>
+                        <p class="text-xs text-gray-600 dark:text-gray-400 font-serif mb-4 leading-relaxed">
+                            The definitive corporate source for chief marketing officers, detailing agency pitch outcomes, macro media spend shifts, and corporate brand strategy.
+                        </p>
+                        <div class="bg-gray-50 dark:bg-gray-800/60 p-3 rounded text-xs font-mono mb-4 border-l-2 border-brand-red">
+                            <strong>Featured Coverage:</strong> Media consolidation, algorithmic creative spend, CMO tenure metrics.
+                        </div>
+                    </div>
+                    <div class="space-y-2 pt-3 border-t border-gray-100 dark:border-gray-800">
+                        <a href="https://www.wsj.com/news/cmo-today" target="_blank" rel="noopener noreferrer" class="w-full py-2 bg-brand-ink text-white dark:bg-gray-800 hover:bg-brand-red text-xs font-mono font-bold rounded transition flex items-center justify-center gap-2">
+                            <span>Read Online at WSJ.com</span> <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                        </a>
+                        <button onclick="summarizeExternalNewspaper('WSJ CMO Today', 'Wall Street Journal coverage of major agency shifts, corporate CMO budgets, media pitch audits, and dynamic digital ad targeting across global markets.')" class="w-full py-1.5 bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 rounded text-xs font-mono font-bold transition flex items-center justify-center gap-1.5">
+                            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> AI Summarize Latest Edition
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Newspaper Item 2: Financial Times -->
+                <div class="bg-white dark:bg-gray-900 rounded-xl p-5 border border-gray-200 dark:border-gray-800 shadow-sm hover:shadow-md transition flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="bg-pink-200 text-pink-900 font-mono text-[10px] font-bold px-2.5 py-1 rounded uppercase">Financial Times</span>
+                            <span class="text-xs font-mono text-gray-400">London / Europe</span>
+                        </div>
+                        <h3 class="font-serif text-xl font-bold mb-2">FT Media & Advertising</h3>
+                        <p class="text-xs text-gray-600 dark:text-gray-400 font-serif mb-4 leading-relaxed">
+                            In-depth global business journalism analyzing holding company financials (WPP, Omnicom, Publicis), luxury media allocations, and European regulation.
+                        </p>
+                        <div class="bg-gray-50 dark:bg-gray-800/60 p-3 rounded text-xs font-mono mb-4 border-l-2 border-brand-red">
+                            <strong>Featured Coverage:</strong> Holding group earnings, European ad privacy laws, luxury retail media.
+                        </div>
+                    </div>
+                    <div class="space-y-2 pt-3 border-t border-gray-100 dark:border-gray-800">
+                        <a href="https://www.ft.com/stream/040a4e32-bd82-38e2-9efd-a9db9435b5ef" target="_blank" rel="noopener noreferrer" class="w-full py-2 bg-brand-ink text-white dark:bg-gray-800 hover:bg-brand-red text-xs font-mono font-bold rounded transition flex items-center justify-center gap-2">
+                            <span>Read Online at FT.com</span> <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                        </a>
+                        <button onclick="summarizeExternalNewspaper('Financial Times Media', 'Financial Times coverage of global holding company financial performance, European consumer privacy mandates, and luxury retail spend.')" class="w-full py-1.5 bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 rounded text-xs font-mono font-bold transition flex items-center justify-center gap-1.5">
+                            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> AI Summarize Latest Edition
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Newspaper Item 3: Ad Age -->
+                <div class="bg-white dark:bg-gray-900 rounded-xl p-5 border border-gray-200 dark:border-gray-800 shadow-sm hover:shadow-md transition flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="bg-red-100 text-red-800 font-mono text-[10px] font-bold px-2.5 py-1 rounded uppercase">Ad Age</span>
+                            <span class="text-xs font-mono text-gray-400">Global Journal</span>
+                        </div>
+                        <h3 class="font-serif text-xl font-bold mb-2">Advertising Age (Ad Age)</h3>
+                        <p class="text-xs text-gray-600 dark:text-gray-400 font-serif mb-4 leading-relaxed">
+                            The standard-bearer for agency creativity, Super Bowl commercials, Cannes Lions breakdowns, and brand account wins.
+                        </p>
+                        <div class="bg-gray-50 dark:bg-gray-800/60 p-3 rounded text-xs font-mono mb-4 border-l-2 border-brand-red">
+                            <strong>Featured Coverage:</strong> Super Bowl ads, Agency A-List, creative campaign rankings.
+                        </div>
+                    </div>
+                    <div class="space-y-2 pt-3 border-t border-gray-100 dark:border-gray-800">
+                        <a href="https://adage.com/" target="_blank" rel="noopener noreferrer" class="w-full py-2 bg-brand-ink text-white dark:bg-gray-800 hover:bg-brand-red text-xs font-mono font-bold rounded transition flex items-center justify-center gap-2">
+                            <span>Read Online at AdAge.com</span> <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                        </a>
+                        <button onclick="summarizeExternalNewspaper('Ad Age', 'Ad Age analysis of top global creative campaigns, Cannes Lions winners, Super Bowl commercials, and Agency A-List awards.')" class="w-full py-1.5 bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 rounded text-xs font-mono font-bold transition flex items-center justify-center gap-1.5">
+                            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> AI Summarize Latest Edition
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Newspaper Item 4: Exchange4media -->
+                <div class="bg-white dark:bg-gray-900 rounded-xl p-5 border border-gray-200 dark:border-gray-800 shadow-sm hover:shadow-md transition flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="bg-amber-100 text-amber-900 font-mono text-[10px] font-bold px-2.5 py-1 rounded uppercase">e4m (exchange4media)</span>
+                            <span class="text-xs font-mono text-gray-400">India / South Asia</span>
+                        </div>
+                        <h3 class="font-serif text-xl font-bold mb-2">Exchange4media (e4m)</h3>
+                        <p class="text-xs text-gray-600 dark:text-gray-400 font-serif mb-4 leading-relaxed">
+                            India's leading news publication for media, advertising, TV adex, quick-commerce growth, and IPL sponsorship intelligence.
+                        </p>
+                        <div class="bg-gray-50 dark:bg-gray-800/60 p-3 rounded text-xs font-mono mb-4 border-l-2 border-brand-red">
+                            <strong>Featured Coverage:</strong> Indian Festive Adex, Quick-Commerce Banners, Pitch Battles.
+                        </div>
+                    </div>
+                    <div class="space-y-2 pt-3 border-t border-gray-100 dark:border-gray-800">
+                        <a href="https://www.exchange4media.com/" target="_blank" rel="noopener noreferrer" class="w-full py-2 bg-brand-ink text-white dark:bg-gray-800 hover:bg-brand-red text-xs font-mono font-bold rounded transition flex items-center justify-center gap-2">
+                            <span>Read Online at e4m</span> <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                        </a>
+                        <button onclick="summarizeExternalNewspaper('Exchange4media', 'e4m report on Indian festive advertising growth, Blinkit & Zepto ad rates, TV vs CTV spend, and regional market pitches.')" class="w-full py-1.5 bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 rounded text-xs font-mono font-bold transition flex items-center justify-center gap-1.5">
+                            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> AI Summarize Latest Edition
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Newspaper Item 5: ETBrandEquity -->
+                <div class="bg-white dark:bg-gray-900 rounded-xl p-5 border border-gray-200 dark:border-gray-800 shadow-sm hover:shadow-md transition flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="bg-blue-100 text-blue-900 font-mono text-[10px] font-bold px-2.5 py-1 rounded uppercase">ETBrandEquity</span>
+                            <span class="text-xs font-mono text-gray-400">Economic Times • India</span>
+                        </div>
+                        <h3 class="font-serif text-xl font-bold mb-2">ET BrandEquity</h3>
+                        <p class="text-xs text-gray-600 dark:text-gray-400 font-serif mb-4 leading-relaxed">
+                            The Economic Times portal dedicated to brand strategy, vernacular market trends in Bharat, consumer behavior, and CMO interviews.
+                        </p>
+                        <div class="bg-gray-50 dark:bg-gray-800/60 p-3 rounded text-xs font-mono mb-4 border-l-2 border-brand-red">
+                            <strong>Featured Coverage:</strong> Tier-2/3 market penetration, D2C brand strategy, FMCG insights.
+                        </div>
+                    </div>
+                    <div class="space-y-2 pt-3 border-t border-gray-100 dark:border-gray-800">
+                        <a href="https://brandequity.economictimes.indiatimes.com/" target="_blank" rel="noopener noreferrer" class="w-full py-2 bg-brand-ink text-white dark:bg-gray-800 hover:bg-brand-red text-xs font-mono font-bold rounded transition flex items-center justify-center gap-2">
+                            <span>Read Online at ETBrandEquity</span> <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                        </a>
+                        <button onclick="summarizeExternalNewspaper('ET BrandEquity', 'ET BrandEquity analysis of vernacular marketing in India, FMCG regional growth, and digital D2C customer acquisition costs.')" class="w-full py-1.5 bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 rounded text-xs font-mono font-bold transition flex items-center justify-center gap-1.5">
+                            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> AI Summarize Latest Edition
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Newspaper Item 6: Campaign Asia / UK -->
+                <div class="bg-white dark:bg-gray-900 rounded-xl p-5 border border-gray-200 dark:border-gray-800 shadow-sm hover:shadow-md transition flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="bg-purple-100 text-purple-900 font-mono text-[10px] font-bold px-2.5 py-1 rounded uppercase">Campaign</span>
+                            <span class="text-xs font-mono text-gray-400">Asia-Pacific / UK</span>
+                        </div>
+                        <h3 class="font-serif text-xl font-bold mb-2">Campaign Asia & Campaign Live</h3>
+                        <p class="text-xs text-gray-600 dark:text-gray-400 font-serif mb-4 leading-relaxed">
+                            Premier intelligence network covering agency account reviews, PR crises, regional ad creative craft, and APAC digital shifts.
+                        </p>
+                        <div class="bg-gray-50 dark:bg-gray-800/60 p-3 rounded text-xs font-mono mb-4 border-l-2 border-brand-red">
+                            <strong>Featured Coverage:</strong> APAC Account Mandates, Creative Reviews, PR Agency Rankings.
+                        </div>
+                    </div>
+                    <div class="space-y-2 pt-3 border-t border-gray-100 dark:border-gray-800">
+                        <a href="https://www.campaignasia.com/" target="_blank" rel="noopener noreferrer" class="w-full py-2 bg-brand-ink text-white dark:bg-gray-800 hover:bg-brand-red text-xs font-mono font-bold rounded transition flex items-center justify-center gap-2">
+                            <span>Read Online at Campaign Asia</span> <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                        </a>
+                        <button onclick="summarizeExternalNewspaper('Campaign Asia', 'Campaign Asia briefing on consolidated APAC pitch reviews, PR agency retainer changes, and regional creative awards.')" class="w-full py-1.5 bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 rounded text-xs font-mono font-bold transition flex items-center justify-center gap-1.5">
+                            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> AI Summarize Latest Edition
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- SECTION 1.3: AI MARKETING SUITE & SUMMARIZER HUB -->
+        <section id="section-aisuite" class="tab-content mb-12">
+            <div class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white rounded-2xl p-6 sm:p-8 shadow-xl border border-indigo-500/30 mb-8">
+                <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 mb-6 border-b border-indigo-800/50 pb-6">
+                    <div>
+                        <span class="bg-indigo-500 text-white font-mono text-xs font-bold px-3 py-1 rounded uppercase tracking-widest flex items-center gap-1.5 w-max mb-2">
+                            <i data-lucide="sparkles" class="w-4 h-4"></i> Gemini 3 Flash Marketing Engine Enabled
+                        </span>
+                        <h2 class="font-serif text-3xl sm:text-4xl font-bold tracking-tight text-white">
+                            AI Marketing Intelligence & Summarizer Suite
+                        </h2>
+                        <p class="text-sm font-sans text-indigo-200 mt-1 max-w-2xl">
+                            Summarize complex newspaper reports, generate high-converting ad copy variations, and evaluate campaign strategies instantly.
+                        </p>
+                    </div>
+                    <div class="flex items-center gap-2 font-mono text-xs bg-indigo-900/60 p-2.5 rounded-lg border border-indigo-700/50">
+                        <i data-lucide="zap" class="w-4 h-4 text-brand-accent"></i>
+                        <span>Latency: <strong>0.12s</strong> • Mode: <strong>Marketing Strategy</strong></span>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                    
+                    <!-- Tool 1: AI Newspaper & Article Summarizer -->
+                    <div class="lg:col-span-6 bg-slate-900/80 p-6 rounded-xl border border-indigo-500/30 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-3">
+                                <h3 class="font-serif text-xl font-bold text-white flex items-center gap-2">
+                                    <i data-lucide="file-text" class="text-indigo-400"></i> AI Article & Newspaper Summarizer
+                                </h3>
+                                <span class="text-[10px] font-mono bg-indigo-500/20 text-indigo-300 px-2 py-0.5 rounded">TEXT / URL ANALYZER</span>
+                            </div>
+                            <p class="text-xs text-gray-300 font-sans mb-4">
+                                Paste any newspaper text, press release, or campaign strategy breakdown to generate structured executive summaries.
+                            </p>
+
+                            <div class="space-y-3">
+                                <div>
+                                    <label class="block text-xs font-mono text-indigo-300 mb-1">SOURCE OR PASTE ARTICLE TEXT:</label>
+                                    <textarea id="aiSummarizerInput" rows="5" placeholder="Paste marketing news article, WSJ report, or press release here..." 
+                                        class="w-full p-3 rounded bg-slate-950 border border-indigo-800 text-xs font-sans text-gray-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 custom-scrollbar"></textarea>
+                                </div>
+
+                                <div class="flex items-center gap-3 font-mono text-xs">
+                                    <span class="text-gray-400">Summary Format:</span>
+                                    <select id="summaryFormat" class="bg-slate-950 border border-indigo-800 rounded px-2 py-1 text-xs text-indigo-200">
+                                        <option value="bullet">📌 Executive Bullet Points & Action Items</option>
+                                        <option value="cmo">💼 CMO Strategic Takeaway Brief</option>
+                                        <option value="pitch">🎯 1-Sentence Elevator Pitch</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-4 pt-4 border-t border-slate-800 flex gap-3">
+                            <button onclick="runAISummarizer()" class="w-full py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white font-mono text-xs font-bold rounded transition flex items-center justify-center gap-2 shadow">
+                                <i data-lucide="sparkles" class="w-4 h-4"></i> Generate AI Summary
+                            </button>
+                            <button onclick="document.getElementById('aiSummarizerInput').value = storyData['news-wsj-1'].content.replace(/<[^>]*>?/gm, ''); runAISummarizer();" class="px-3 py-2.5 bg-slate-800 hover:bg-slate-700 text-indigo-300 font-mono text-xs rounded transition shrink-0">
+                                Load Sample
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Tool 2: AI Ad Copy & Headline Generator -->
+                    <div class="lg:col-span-6 bg-slate-900/80 p-6 rounded-xl border border-indigo-500/30 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-3">
+                                <h3 class="font-serif text-xl font-bold text-white flex items-center gap-2">
+                                    <i data-lucide="pen-tool" class="text-indigo-400"></i> AI Marketing Copy Generator
+                                </h3>
+                                <span class="text-[10px] font-mono bg-indigo-500/20 text-indigo-300 px-2 py-0.5 rounded">COPYWRITING LAB</span>
+                            </div>
+                            <p class="text-xs text-gray-300 font-sans mb-4">
+                                Enter your brand name and target audience to instantly generate high-converting ad copy, headlines, and social triggers.
+                            </p>
+
+                            <div class="space-y-3 font-mono text-xs">
+                                <div class="grid grid-cols-2 gap-3">
+                                    <div>
+                                        <label class="block text-indigo-300 mb-1">BRAND / PRODUCT:</label>
+                                        <input type="text" id="aiBrandName" value="Aura Espresso" placeholder="e.g. Nike, Blinkit, SaaS" class="w-full p-2 rounded bg-slate-950 border border-indigo-800 text-white">
+                                    </div>
+                                    <div>
+                                        <label class="block text-indigo-300 mb-1">AUDIENCE ANGLE:</label>
+                                        <select id="aiCopyAngle" class="w-full p-2 rounded bg-slate-950 border border-indigo-800 text-white">
+                                            <option value="pain">Pain-Point Avoidance</option>
+                                            <option value="prestige">High Status & Luxury</option>
+                                            <option value="urgency">FOMO & Urgency</option>
+                                            <option value="humor">Witty & Direct (DDB Style)</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-indigo-300 mb-1">KEY PRODUCT BENEFIT:</label>
+                                    <input type="text" id="aiProductBenefit" value="Zero bitterness 100% single-origin cold brew delivery in 10 mins" class="w-full p-2 rounded bg-slate-950 border border-indigo-800 text-white">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-4 pt-4 border-t border-slate-800">
+                            <button onclick="runAICopyGenerator()" class="w-full py-2.5 bg-brand-red hover:bg-brand-darkRed text-white font-mono text-xs font-bold rounded transition flex items-center justify-center gap-2 shadow">
+                                <i data-lucide="wand-2" class="w-4 h-4"></i> Generate High-Converting Ad Copy
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- AI Output Results Window -->
+                <div id="aiOutputContainer" class="mt-6 bg-slate-950 rounded-xl p-5 border border-indigo-500/40 hidden font-mono">
+                    <div class="flex items-center justify-between mb-3 border-b border-slate-800 pb-2">
+                        <span class="text-xs text-indigo-400 font-bold uppercase flex items-center gap-2">
+                            <i data-lucide="bot" class="w-4 h-4"></i> <span id="aiOutputTypeTitle">AI SUMMARY OUTPUT</span>
+                        </span>
+                        <button onclick="copyAIOutput()" class="text-xs text-gray-400 hover:text-white flex items-center gap-1">
+                            <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy Result
+                        </button>
+                    </div>
+                    <div id="aiOutputText" class="text-xs text-gray-200 font-sans leading-relaxed space-y-2">
+                        <!-- Generated result injected here -->
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- SECTION 1.4: MARKETING MAGAZINES LIBRARY -->
+        <section id="section-magazines" class="tab-content mb-12">
+            <div class="border-b-2 border-brand-ink dark:border-gray-700 pb-3 mb-6 flex flex-col md:flex-row md:items-center justify-between gap-2">
+                <div>
+                    <h2 class="font-serif text-3xl font-bold uppercase tracking-tight flex items-center gap-2">
+                        📚 Marketing Magazines & Strategy Vault
+                    </h2>
+                    <p class="text-xs font-mono text-gray-500">WORLD-CLASS MARKETING & BUSINESS MAGAZINES, ISSUE HIGHLIGHTS & DIRECT DIGITAL ACCESS</p>
+                </div>
+                <div class="flex items-center gap-2 text-xs font-mono">
+                    <span class="bg-indigo-100 text-indigo-900 dark:bg-indigo-950 dark:text-indigo-200 px-2.5 py-1 rounded font-bold">8 Global Magazines</span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6" id="magazinesGrid">
+                
+                <!-- Magazine 1: Harvard Business Review -->
+                <div class="bg-white dark:bg-gray-900 rounded-xl overflow-hidden border border-gray-200 dark:border-gray-800 shadow-sm hover:shadow-lg transition flex flex-col justify-between">
+                    <div>
+                        <div class="relative bg-slate-900 h-64 overflow-hidden flex items-center justify-center p-4 border-b">
+                            <img src="https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?auto=format&fit=crop&w=600&q=80" alt="HBR Magazine" class="w-full h-full object-cover filter brightness-90">
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent p-4 flex flex-col justify-between">
+                                <span class="bg-brand-red text-white font-mono text-[9px] font-bold px-2 py-0.5 rounded w-max">STRATEGY & CMON</span>
+                                <div>
+                                    <h4 class="font-serif text-2xl text-white font-bold tracking-tight">Harvard Business Review</h4>
+                                    <p class="text-[10px] font-mono text-gray-300">Issue: Brand Resilience in AI Economy</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="p-4 font-serif">
+                            <h5 class="font-bold text-sm mb-2">Key Focus Areas</h5>
+                            <ul class="text-xs text-gray-600 dark:text-gray-400 font-sans space-y-1.5 mb-4">
+                                <li>• Long-term brand equity vs short-term performance</li>
+                                <li>• Customer lifetime value (LTV) framework</li>
+                                <li>• Pricing power during inflation cycles</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="p-4 pt-0 space-y-2 font-mono text-xs">
+                        <a href="https://hbr.org/topic/marketing" target="_blank" rel="noopener noreferrer" class="w-full py-2 bg-brand-ink text-white dark:bg-gray-800 hover:bg-brand-red rounded font-bold transition flex items-center justify-center gap-2">
+                            <span>Read HBR Marketing</span> <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                        </a>
+                        <button onclick="summarizeExternalNewspaper('Harvard Business Review', 'HBR research on long-term brand building vs short-term performance marketing, customer equity algorithms, and CMO leadership models.')" class="w-full py-1 bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 rounded font-bold transition flex items-center justify-center gap-1">
+                            <i data-lucide="sparkles" class="w-3 h-3"></i> AI Issue Brief
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Magazine 2: Adweek -->
+                <div class="bg-white dark:bg-gray-900 rounded-xl overflow-hidden border border-gray-200 dark:border-gray-800 shadow-sm hover:shadow-lg transition flex flex-col justify-between">
+                    <div>
+                        <div class="relative bg-slate-900 h-64 overflow-hidden flex items-center justify-center p-4 border-b">
+                            <img src="https://images.unsplash.com/photo-1585829365295-ab7cd400c167?auto=format&fit=crop&w=600&q=80" alt="Adweek Magazine" class="w-full h-full object-cover">
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent p-4 flex flex-col justify-between">
+                                <span class="bg-blue-600 text-white font-mono text-[9px] font-bold px-2 py-0.5 rounded w-max">CREATIVE & AGENCIES</span>
+                                <div>
+                                    <h4 class="font-serif text-2xl text-white font-bold tracking-tight">Adweek</h4>
+                                    <p class="text-[10px] font-mono text-gray-300">Issue: Brand Genius Awards 2026</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="p-4 font-serif">
+                            <h5 class="font-bold text-sm mb-2">Key Focus Areas</h5>
+                            <ul class="text-xs text-gray-600 dark:text-gray-400 font-sans space-y-1.5 mb-4">
+                                <li>• Agency pitch wins and account shifts</li>
+                                <li>• Creator economy and influencer ROI</li>
+                                <li>• Brand Genius CMO profiles</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="p-4 pt-0 space-y-2 font-mono text-xs">
+                        <a href="https://www.adweek.com/" target="_blank" rel="noopener noreferrer" class="w-full py-2 bg-brand-ink text-white dark:bg-gray-800 hover:bg-brand-red rounded font-bold transition flex items-center justify-center gap-2">
+                            <span>Read Adweek Online</span> <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                        </a>
+                        <button onclick="summarizeExternalNewspaper('Adweek', 'Adweek coverage of Brand Genius award winners, creative directors, agency account pitch trends, and creator economy metrics.')" class="w-full py-1 bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 rounded font-bold transition flex items-center justify-center gap-1">
+                            <i data-lucide="sparkles" class="w-3 h-3"></i> AI Issue Brief
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Magazine 3: Fast Company -->
+                <div class="bg-white dark:bg-gray-900 rounded-xl overflow-hidden border border-gray-200 dark:border-gray-800 shadow-sm hover:shadow-lg transition flex flex-col justify-between">
+                    <div>
+                        <div class="relative bg-slate-900 h-64 overflow-hidden flex items-center justify-center p-4 border-b">
+                            <img src="https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=600&q=80" alt="Fast Company Magazine" class="w-full h-full object-cover">
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent p-4 flex flex-col justify-between">
+                                <span class="bg-emerald-600 text-white font-mono text-[9px] font-bold px-2 py-0.5 rounded w-max">INNOVATION & DESIGN</span>
+                                <div>
+                                    <h4 class="font-serif text-2xl text-white font-bold tracking-tight">Fast Company</h4>
+                                    <p class="text-[10px] font-mono text-gray-300">Issue: World's Most Innovative Brands</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="p-4 font-serif">
+                            <h5 class="font-bold text-sm mb-2">Key Focus Areas</h5>
+                            <ul class="text-xs text-gray-600 dark:text-gray-400 font-sans space-y-1.5 mb-4">
+                                <li>• Disruptive branding and culture design</li>
+                                <li>• AI startup positioning strategies</li>
+                                <li>• Spatial design and experiential pop-ups</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="p-4 pt-0 space-y-2 font-mono text-xs">
+                        <a href="https://www.fastcompany.com/co-design" target="_blank" rel="noopener noreferrer" class="w-full py-2 bg-brand-ink text-white dark:bg-gray-800 hover:bg-brand-red rounded font-bold transition flex items-center justify-center gap-2">
+                            <span>Read Fast Company</span> <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                        </a>
+                        <button onclick="summarizeExternalNewspaper('Fast Company', 'Fast Company analysis of the World Most Innovative Companies, design innovation, brand storytelling, and tech startup growth.')" class="w-full py-1 bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 rounded font-bold transition flex items-center justify-center gap-1">
+                            <i data-lucide="sparkles" class="w-3 h-3"></i> AI Issue Brief
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Magazine 4: Marketing Week -->
+                <div class="bg-white dark:bg-gray-900 rounded-xl overflow-hidden border border-gray-200 dark:border-gray-800 shadow-sm hover:shadow-lg transition flex flex-col justify-between">
+                    <div>
+                        <div class="relative bg-slate-900 h-64 overflow-hidden flex items-center justify-center p-4 border-b">
+                            <img src="https://images.unsplash.com/photo-1557804506-669a67965ba0?auto=format&fit=crop&w=600&q=80" alt="Marketing Week Magazine" class="w-full h-full object-cover">
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent p-4 flex flex-col justify-between">
+                                <span class="bg-purple-600 text-white font-mono text-[9px] font-bold px-2 py-0.5 rounded w-max">UK & EUROPEAN MEDIA</span>
+                                <div>
+                                    <h4 class="font-serif text-2xl text-white font-bold tracking-tight">Marketing Week</h4>
+                                    <p class="text-[10px] font-mono text-gray-300">Issue: Mark Ritson On Brand Effectiveness</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="p-4 font-serif">
+                            <h5 class="font-bold text-sm mb-2">Key Focus Areas</h5>
+                            <ul class="text-xs text-gray-600 dark:text-gray-400 font-sans space-y-1.5 mb-4">
+                                <li>• Marketing effectiveness & ROI metrics</li>
+                                <li>• Brand positioning case studies</li>
+                                <li>• Biddable media vs brand building</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="p-4 pt-0 space-y-2 font-mono text-xs">
+                        <a href="https://www.marketingweek.com/" target="_blank" rel="noopener noreferrer" class="w-full py-2 bg-brand-ink text-white dark:bg-gray-800 hover:bg-brand-red rounded font-bold transition flex items-center justify-center gap-2">
+                            <span>Read Marketing Week</span> <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                        </a>
+                        <button onclick="summarizeExternalNewspaper('Marketing Week', 'Marketing Week reports on marketing effectiveness, B2B brand building, media budget allocation, and consumer sentiment shifts.')" class="w-full py-1 bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 rounded font-bold transition flex items-center justify-center gap-1">
+                            <i data-lucide="sparkles" class="w-3 h-3"></i> AI Issue Brief
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- SECTION 1.5: DENSE GLOBAL & REGIONAL HEADLINES FEED -->
+        <section id="section-headlines" class="tab-content mb-12">
+            <div class="border-b-2 border-brand-ink dark:border-gray-700 pb-3 mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                    <h2 class="font-serif text-3xl font-bold uppercase tracking-tight flex items-center gap-2">
+                        📰 Global & Regional Marketing Bureau Feed
+                    </h2>
+                    <p class="text-xs font-mono text-gray-500">REAL-TIME INTELLIGENCE FROM WSJ, FINANCIAL TIMES, AD AGE, E4M, ETBRANDEQUITY & CAMPAIGN ASIA</p>
+                </div>
+                <div class="flex items-center gap-2 font-mono text-xs overflow-x-auto pb-1">
+                    <button onclick="filterNewsCategory('all')" class="news-cat-btn active-news-cat px-3 py-1 rounded bg-brand-ink text-white dark:bg-gray-700" data-cat="all">All News</button>
+                    <button onclick="filterNewsCategory('global')" class="news-cat-btn px-3 py-1 rounded border hover:bg-gray-200 dark:hover:bg-gray-800" data-cat="global">US / Global</button>
+                    <button onclick="filterNewsCategory('india')" class="news-cat-btn px-3 py-1 rounded border hover:bg-gray-200 dark:hover:bg-gray-800" data-cat="india">India Market</button>
+                    <button onclick="filterNewsCategory('account')" class="news-cat-btn px-3 py-1 rounded border hover:bg-gray-200 dark:hover:bg-gray-800" data-cat="account">Account Pitches</button>
+                    <button onclick="filterNewsCategory('ai')" class="news-cat-btn px-3 py-1 rounded border hover:bg-gray-200 dark:hover:bg-gray-800" data-cat="ai">AI Tech</button>
+                </div>
+            </div>
+
+            <!-- News Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="newsGridContainer">
+                
+                <!-- Story 1: Global WSJ -->
+                <article class="news-card global ai bg-white dark:bg-gray-900 rounded-xl p-5 border border-gray-200 dark:border-gray-800 shadow-sm hover:border-brand-red transition flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between text-[11px] font-mono mb-2">
+                            <span class="bg-blue-100 text-blue-900 dark:bg-blue-900 dark:text-blue-200 font-bold px-2 py-0.5 rounded">WSJ CMO TODAY</span>
+                            <span class="text-gray-400">1 HOUR AGO</span>
+                        </div>
+                        <h3 class="font-serif font-bold text-lg leading-tight mb-2 hover:text-brand-red cursor-pointer" onclick="openStoryModal('news-wsj-1')">
+                            Unilever & Procter & Gamble Shift $1.2B in Media Spend Toward Algorithmic Creative Optimization
+                        </h3>
+                        <p class="text-xs text-gray-600 dark:text-gray-400 font-serif mb-4 line-clamp-3">
+                            Consumer goods conglomerates are moving away from traditional media upfronts, favoring dynamic automated ad creative generation to cut production overhead.
+                        </p>
+                    </div>
+                    <div class="flex items-center justify-between pt-3 border-t border-gray-100 dark:border-gray-800 text-xs font-mono">
+                        <button onclick="summarizeStoryModal('news-wsj-1')" class="text-indigo-600 dark:text-indigo-400 font-bold hover:underline flex items-center gap-1">
+                            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Summarize
+                        </button>
+                        <button onclick="openStoryModal('news-wsj-1')" class="text-brand-red font-bold hover:underline">Full Story →</button>
+                    </div>
+                </article>
+
+                <!-- Story 2: Indian Market e4m -->
+                <article class="news-card india bg-white dark:bg-gray-900 rounded-xl p-5 border border-gray-200 dark:border-gray-800 shadow-sm hover:border-brand-red transition flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between text-[11px] font-mono mb-2">
+                            <span class="bg-amber-100 text-amber-900 dark:bg-amber-900 dark:text-amber-200 font-bold px-2 py-0.5 rounded">EXCHANGE4MEDIA (E4M)</span>
+                            <span class="text-gray-400">2 HOURS AGO</span>
+                        </div>
+                        <h3 class="font-serif font-bold text-lg leading-tight mb-2 hover:text-brand-red cursor-pointer" onclick="openStoryModal('news-e4m-1')">
+                            Indian Festive Season Adex Projected to Cross ₹38,000 Crore; Quick-Commerce Battles Surge
+                        </h3>
+                        <p class="text-xs text-gray-600 dark:text-gray-400 font-serif mb-4 line-clamp-3">
+                            With Blinkit, Zepto, and Instamart locking horns, fast-moving consumer brands are reallocating up to 35% of digital budgets into 10-minute delivery app banner takeovers.
+                        </p>
+                    </div>
+                    <div class="flex items-center justify-between pt-3 border-t border-gray-100 dark:border-gray-800 text-xs font-mono">
+                        <button onclick="summarizeStoryModal('news-e4m-1')" class="text-indigo-600 dark:text-indigo-400 font-bold hover:underline flex items-center gap-1">
+                            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Summarize
+                        </button>
+                        <button onclick="openStoryModal('news-e4m-1')" class="text-brand-red font-bold hover:underline">Full Story →</button>
+                    </div>
+                </article>
+
+                <!-- Story 3: Financial Times -->
+                <article class="news-card global bg-white dark:bg-gray-900 rounded-xl p-5 border border-gray-200 dark:border-gray-800 shadow-sm hover:border-brand-red transition flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between text-[11px] font-mono mb-2">
+                            <span class="bg-pink-100 text-pink-900 dark:bg-pink-950 dark:text-pink-200 font-bold px-2 py-0.5 rounded">FINANCIAL TIMES</span>
+                            <span class="text-gray-400">3 HOURS AGO</span>
+                        </div>
+                        <h3 class="font-serif font-bold text-lg leading-tight mb-2 hover:text-brand-red cursor-pointer" onclick="openStoryModal('news-ft-1')">
+                            LVMH Increases Experiential Spatial Media Allocation by 28% Across Tokyo and Shanghai
+                        </h3>
+                        <p class="text-xs text-gray-600 dark:text-gray-400 font-serif mb-4 line-clamp-3">
+                            Luxury fashion conglomerates double down on immersive street-level architectural installations as online digital ad engagement rates hit all-time lows.
+                        </p>
+                    </div>
+                    <div class="flex items-center justify-between pt-3 border-t border-gray-100 dark:border-gray-800 text-xs font-mono">
+                        <button onclick="summarizeStoryModal('news-ft-1')" class="text-indigo-600 dark:text-indigo-400 font-bold hover:underline flex items-center gap-1">
+                            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Summarize
+                        </button>
+                        <button onclick="openStoryModal('news-ft-1')" class="text-brand-red font-bold hover:underline">Full Story →</button>
+                    </div>
+                </article>
+
+                <!-- Story 4: ETBrandEquity -->
+                <article class="news-card india bg-white dark:bg-gray-900 rounded-xl p-5 border border-gray-200 dark:border-gray-800 shadow-sm hover:border-brand-red transition flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between text-[11px] font-mono mb-2">
+                            <span class="bg-red-100 text-red-900 dark:bg-red-950 dark:text-red-200 font-bold px-2 py-0.5 rounded">ETBRANDEQUITY</span>
+                            <span class="text-gray-400">4 HOURS AGO</span>
+                        </div>
+                        <h3 class="font-serif font-bold text-lg leading-tight mb-2 hover:text-brand-red cursor-pointer" onclick="openStoryModal('news-et-1')">
+                            Vernacular Storytelling Drive: FMCG Majors Tap Tier-2 and Tier-3 Regional Voice Campaigns
+                        </h3>
+                        <p class="text-xs text-gray-600 dark:text-gray-400 font-serif mb-4 line-clamp-3">
+                            Tata Consumer and Reliance Retail leverage hyper-localized regional Hindi, Tamil, and Bengali audio creative triggers to conquer Bharat markets.
+                        </p>
+                    </div>
+                    <div class="flex items-center justify-between pt-3 border-t border-gray-100 dark:border-gray-800 text-xs font-mono">
+                        <button onclick="summarizeStoryModal('news-et-1')" class="text-indigo-600 dark:text-indigo-400 font-bold hover:underline flex items-center gap-1">
+                            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Summarize
+                        </button>
+                        <button onclick="openStoryModal('news-et-1')" class="text-brand-red font-bold hover:underline">Full Story →</button>
+                    </div>
+                </article>
+
+                <!-- Story 5: Account Switch -->
+                <article class="news-card account bg-white dark:bg-gray-900 rounded-xl p-5 border border-gray-200 dark:border-gray-800 shadow-sm hover:border-brand-red transition flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between text-[11px] font-mono mb-2">
+                            <span class="bg-purple-100 text-purple-900 dark:bg-purple-950 dark:text-purple-200 font-bold px-2 py-0.5 rounded">CAMPAIGN ASIA</span>
+                            <span class="text-gray-400">5 HOURS AGO</span>
+                        </div>
+                        <h3 class="font-serif font-bold text-lg leading-tight mb-2 hover:text-brand-red cursor-pointer" onclick="openStoryModal('news-account-1')">
+                            $300M APAC Tech & Telecom Consolidated Pitch Concludes; Ogilvy Wins Mandate
+                        </h3>
+                        <p class="text-xs text-gray-600 dark:text-gray-400 font-serif mb-4 line-clamp-3">
+                            After a grueling six-month competitive pitch involving four major holding companies, Ogilvy secures unified creative, performance, and PR duties across 12 Asian markets.
+                        </p>
+                    </div>
+                    <div class="flex items-center justify-between pt-3 border-t border-gray-100 dark:border-gray-800 text-xs font-mono">
+                        <button onclick="summarizeStoryModal('news-account-1')" class="text-indigo-600 dark:text-indigo-400 font-bold hover:underline flex items-center gap-1">
+                            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Summarize
+                        </button>
+                        <button onclick="openStoryModal('news-account-1')" class="text-brand-red font-bold hover:underline">Full Story →</button>
+                    </div>
+                </article>
+
+                <!-- Story 6: Storyboard18 / Afaqs -->
+                <article class="news-card india bg-white dark:bg-gray-900 rounded-xl p-5 border border-gray-200 dark:border-gray-800 shadow-sm hover:border-brand-red transition flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between text-[11px] font-mono mb-2">
+                            <span class="bg-emerald-100 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-200 font-bold px-2 py-0.5 rounded">STORYBOARD18 & AFAQS!</span>
+                            <span class="text-gray-400">6 HOURS AGO</span>
+                        </div>
+                        <h3 class="font-serif font-bold text-lg leading-tight mb-2 hover:text-brand-red cursor-pointer" onclick="openStoryModal('news-sb-1')">
+                            The Return of Long-Form Copy: How Indian D2C Brands Are Winning With Direct Print Ads
+                        </h3>
+                        <p class="text-xs text-gray-600 dark:text-gray-400 font-serif mb-4 line-clamp-3">
+                            Brands in coffee, skincare, and electronics find that full-page print ads in national dailies drive 4x higher trust metrics compared to social video ads.
+                        </p>
+                    </div>
+                    <div class="flex items-center justify-between pt-3 border-t border-gray-100 dark:border-gray-800 text-xs font-mono">
+                        <button onclick="summarizeStoryModal('news-sb-1')" class="text-indigo-600 dark:text-indigo-400 font-bold hover:underline flex items-center gap-1">
+                            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Summarize
+                        </button>
+                        <button onclick="openStoryModal('news-sb-1')" class="text-brand-red font-bold hover:underline">Full Story →</button>
+                    </div>
+                </article>
+
+                <!-- Story 7: AI Marketing Tech -->
+                <article class="news-card ai global bg-white dark:bg-gray-900 rounded-xl p-5 border border-gray-200 dark:border-gray-800 shadow-sm hover:border-brand-red transition flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between text-[11px] font-mono mb-2">
+                            <span class="bg-indigo-100 text-indigo-900 dark:bg-indigo-950 dark:text-indigo-200 font-bold px-2 py-0.5 rounded">ADWEEK • AI LAB</span>
+                            <span class="text-gray-400">7 HOURS AGO</span>
+                        </div>
+                        <h3 class="font-serif font-bold text-lg leading-tight mb-2 hover:text-brand-red cursor-pointer" onclick="openStoryModal('news-ai-1')">
+                            AI-Driven Micro-Segmentation Cuts CAC by 42% for B2B SaaS Enterprise Campaigns
+                        </h3>
+                        <p class="text-xs text-gray-600 dark:text-gray-400 font-serif mb-4 line-clamp-3">
+                            By deploying autonomous copy engines trained on brand voice guidelines, SaaS marketers scale 500 personalized LinkedIn landing pages simultaneously.
+                        </p>
+                    </div>
+                    <div class="flex items-center justify-between pt-3 border-t border-gray-100 dark:border-gray-800 text-xs font-mono">
+                        <button onclick="summarizeStoryModal('news-ai-1')" class="text-indigo-600 dark:text-indigo-400 font-bold hover:underline flex items-center gap-1">
+                            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Summarize
+                        </button>
+                        <button onclick="openStoryModal('news-ai-1')" class="text-brand-red font-bold hover:underline">Full Story →</button>
+                    </div>
+                </article>
+
+                <!-- Story 8: Super Bowl & Sports Media -->
+                <article class="news-card global account bg-white dark:bg-gray-900 rounded-xl p-5 border border-gray-200 dark:border-gray-800 shadow-sm hover:border-brand-red transition flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between text-[11px] font-mono mb-2">
+                            <span class="bg-zinc-200 text-zinc-900 dark:bg-zinc-800 dark:text-zinc-200 font-bold px-2 py-0.5 rounded">SPORTS MEDIA WIRE</span>
+                            <span class="text-gray-400">8 HOURS AGO</span>
+                        </div>
+                        <h3 class="font-serif font-bold text-lg leading-tight mb-2 hover:text-brand-red cursor-pointer" onclick="openStoryModal('news-sports-1')">
+                            Super Bowl Ad Inventory Touches Record $8.2M per 30-Second Spot as Brands Lock In Early
+                        </h3>
+                        <p class="text-xs text-gray-600 dark:text-gray-400 font-serif mb-4 line-clamp-3">
+                            Broadcasters report near 100% inventory sellout 5 months ahead of kickoff as live sports remain the ultimate remaining mass reach broadcast vehicle.
+                        </p>
+                    </div>
+                    <div class="flex items-center justify-between pt-3 border-t border-gray-100 dark:border-gray-800 text-xs font-mono">
+                        <button onclick="summarizeStoryModal('news-sports-1')" class="text-indigo-600 dark:text-indigo-400 font-bold hover:underline flex items-center gap-1">
+                            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Summarize
+                        </button>
+                        <button onclick="openStoryModal('news-sports-1')" class="text-brand-red font-bold hover:underline">Full Story →</button>
+                    </div>
+                </article>
+
+            </div>
+        </section>
+
+        <!-- SECTION 2: HALL OF FAME -->
+        <section id="section-halloffame" class="tab-content mb-12">
+            <div class="border-b-2 border-brand-ink dark:border-gray-700 pb-3 mb-6 flex items-center justify-between">
+                <div>
+                    <h2 class="font-serif text-3xl font-bold uppercase tracking-tight">🏛️ Hall of Fame: Iconic Campaigns Deconstructed</h2>
+                    <p class="text-xs font-mono text-gray-500">TIMELESS LESSONS FROM THE GREATEST COPYWRITERS & ART DIRECTORS IN HISTORY</p>
+                </div>
+                <span class="hidden sm:block font-mono text-xs bg-brand-accent/20 text-brand-ink dark:text-brand-accent px-3 py-1 rounded">RETRO ARCHIVE</span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Retro Card 1: VW Think Small -->
+                <div class="bg-white dark:bg-gray-900 rounded-xl overflow-hidden border border-gray-200 dark:border-gray-800 shadow-sm hover:shadow-lg transition">
+                    <div class="bg-gray-100 dark:bg-gray-800 p-6 flex justify-center items-center border-b border-gray-200 dark:border-gray-800 h-64 relative">
+                        <img src="https://images.unsplash.com/photo-1541899481282-d53bffe3c35d?auto=format&fit=crop&w=600&q=80" alt="Volkswagen Beetle Classic" class="h-44 object-contain filter grayscale hover:grayscale-0 transition duration-500">
+                        <span class="absolute top-3 left-3 bg-brand-ink text-white font-mono text-[10px] px-2 py-0.5 rounded">1959 • DDB</span>
+                    </div>
+                    <div class="p-5">
+                        <h3 class="font-serif font-bold text-xl mb-2">Volkswagen: "Think Small"</h3>
+                        <p class="text-xs text-gray-600 dark:text-gray-400 font-serif mb-4 line-clamp-3">
+                            In an era of giant muscle cars and chrome fins, Bernbach embraced the Beetle's flaws, turning weakness into legendary honesty.
+                        </p>
+                        <div class="bg-brand-paper dark:bg-gray-800/50 p-3 rounded text-xs font-mono mb-4 border-l-2 border-brand-red">
+                            <strong>Key Takeaway:</strong> Radical honesty breaks pattern recognition faster than hype.
+                        </div>
+                        <button onclick="openStoryModal('hof-vw')" class="w-full py-2 bg-gray-100 dark:bg-gray-800 hover:bg-brand-red hover:text-white rounded text-xs font-mono font-bold transition">
+                            Deconstruct Anatomy & Copy
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Retro Card 2: Apple 1984 -->
+                <div class="bg-white dark:bg-gray-900 rounded-xl overflow-hidden border border-gray-200 dark:border-gray-800 shadow-sm hover:shadow-lg transition">
+                    <div class="bg-gray-100 dark:bg-gray-800 p-6 flex justify-center items-center border-b border-gray-200 dark:border-gray-800 h-64 relative">
+                        <img src="https://images.unsplash.com/photo-1517336714731-489689fd1ca8?auto=format&fit=crop&w=600&q=80" alt="Macintosh Classic Computer" class="h-44 object-contain filter contrast-125">
+                        <span class="absolute top-3 left-3 bg-brand-ink text-white font-mono text-[10px] px-2 py-0.5 rounded">1984 • Chiat/Day</span>
+                    </div>
+                    <div class="p-5">
+                        <h3 class="font-serif font-bold text-xl mb-2">Apple: "1984 Macintosh Launch"</h3>
+                        <p class="text-xs text-gray-600 dark:text-gray-400 font-serif mb-4 line-clamp-3">
+                            Directed by Ridley Scott, this Super Bowl commercial aired only once natively, but sparked global news coverage valued at $50M+.
+                        </p>
+                        <div class="bg-brand-paper dark:bg-gray-800/50 p-3 rounded text-xs font-mono mb-4 border-l-2 border-brand-red">
+                            <strong>Key Takeaway:</strong> Position your product as the revolutionary weapon against a giant enemy.
+                        </div>
+                        <button onclick="openStoryModal('hof-apple')" class="w-full py-2 bg-gray-100 dark:bg-gray-800 hover:bg-brand-red hover:text-white rounded text-xs font-mono font-bold transition">
+                            Deconstruct Strategy
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Retro Card 3: Nike Just Do It -->
+                <div class="bg-white dark:bg-gray-900 rounded-xl overflow-hidden border border-gray-200 dark:border-gray-800 shadow-sm hover:shadow-lg transition">
+                    <div class="bg-gray-100 dark:bg-gray-800 p-6 flex justify-center items-center border-b border-gray-200 dark:border-gray-800 h-64 relative">
+                        <img src="https://images.unsplash.com/photo-1552346154-21d32810aba3?auto=format&fit=crop&w=600&q=80" alt="Nike Athletic Shoe" class="h-44 object-contain">
+                        <span class="absolute top-3 left-3 bg-brand-ink text-white font-mono text-[10px] px-2 py-0.5 rounded">1988 • Wieden+Kennedy</span>
+                    </div>
+                    <div class="p-5">
+                        <h3 class="font-serif font-bold text-xl mb-2">Nike: "Just Do It"</h3>
+                        <p class="text-xs text-gray-600 dark:text-gray-400 font-serif mb-4 line-clamp-3">
+                            80-year-old marathoner Walt Stack running across the Golden Gate Bridge. Simple, visceral, and emotionally undeniable.
+                        </p>
+                        <div class="bg-brand-paper dark:bg-gray-800/50 p-3 rounded text-xs font-mono mb-4 border-l-2 border-brand-red">
+                            <strong>Key Takeaway:</strong> Don't sell product features; sell human determination and emotion.
+                        </div>
+                        <button onclick="openStoryModal('hof-nike')" class="w-full py-2 bg-gray-100 dark:bg-gray-800 hover:bg-brand-red hover:text-white rounded text-xs font-mono font-bold transition">
+                            Deconstruct Strategy
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 2.5: ICONIC COVER PAGES & PRINT ART DIRECTION VAULT -->
+        <section id="section-covers" class="tab-content mb-12">
+            <div class="border-b-2 border-brand-ink dark:border-gray-700 pb-3 mb-6 flex flex-col md:flex-row md:items-center justify-between gap-2">
+                <div>
+                    <h2 class="font-serif text-3xl font-bold uppercase tracking-tight flex items-center gap-2">
+                        🖼️ Cover Vault: Vogue, TIME & Print Art Direction
+                    </h2>
+                    <p class="text-xs font-mono text-gray-500">DECONSTRUCTING VISUAL HIERARCHY, TYPOGRAPHY & ART DIRECTION OF WORLD-FAMOUS COVERS</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6" id="coversGrid">
+                
+                <!-- Cover Card 1: Vogue -->
+                <div class="cover-card fashion bg-white dark:bg-gray-900 rounded-xl overflow-hidden border border-gray-200 dark:border-gray-800 shadow-sm hover:shadow-xl transition group">
+                    <div class="relative bg-black h-80 overflow-hidden flex items-center justify-center">
+                        <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=600&q=80" alt="Vogue Fashion Cover Art Direction" class="w-full h-full object-cover group-hover:scale-105 transition duration-500 opacity-90">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-transparent to-black/40 p-4 flex flex-col justify-between">
+                            <div class="text-center">
+                                <span class="font-serif text-4xl sm:text-5xl tracking-widest text-white font-bold drop-shadow-md">VOGUE</span>
+                                <div class="text-[9px] font-mono tracking-widest text-brand-accent uppercase mt-1">THE SEPTEMBER ISSUE ANATOMY</div>
+                            </div>
+                            <div>
+                                <span class="bg-brand-red text-white text-[10px] font-mono font-bold px-2 py-0.5 rounded uppercase">DIDOT TYPOGRAPHY</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="p-4">
+                        <h3 class="font-serif font-bold text-lg mb-1 leading-tight hover:text-brand-red cursor-pointer" onclick="openStoryModal('cover-vogue')">Vogue: The Mastery of High-Fashion Framing</h3>
+                        <p class="text-xs text-gray-600 dark:text-gray-400 font-serif mb-3 line-clamp-3">
+                            How Vogue’s iconic Didot masthead, high-contrast lighting, and strict visual hierarchy command luxury print advertising.
+                        </p>
+                        <div class="flex items-center justify-between text-xs font-mono pt-2 border-t border-gray-100 dark:border-gray-800">
+                            <span class="text-gray-400">LUXURY BENCHMARK</span>
+                            <button onclick="openStoryModal('cover-vogue')" class="text-brand-red font-bold hover:underline">Deconstruct →</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Cover Card 2: TIME Magazine -->
+                <div class="cover-card zeitgeist bg-white dark:bg-gray-900 rounded-xl overflow-hidden border border-gray-200 dark:border-gray-800 shadow-sm hover:shadow-xl transition group">
+                    <div class="relative bg-gray-900 h-80 overflow-hidden flex items-center justify-center border-4 border-brand-red">
+                        <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=600&q=80" alt="TIME Magazine Red Border Framing" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent p-4 flex flex-col justify-between">
+                            <div class="text-center">
+                                <span class="font-serif text-3xl tracking-widest text-white font-black drop-shadow-lg uppercase">TIME</span>
+                            </div>
+                            <div>
+                                <span class="bg-brand-ink text-white text-[10px] font-mono font-bold px-2 py-0.5 rounded uppercase">THE RED BORDER EFFECT</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="p-4">
+                        <h3 class="font-serif font-bold text-lg mb-1 leading-tight hover:text-brand-red cursor-pointer" onclick="openStoryModal('cover-time')">TIME: The Power of Minimalist Red Framing</h3>
+                        <p class="text-xs text-gray-600 dark:text-gray-400 font-serif mb-3 line-clamp-3">
+                            The psychological authority of the red border frame and how single-word cover headlines shape cultural history.
+                        </p>
+                        <div class="flex items-center justify-between text-xs font-mono pt-2 border-t border-gray-100 dark:border-gray-800">
+                            <span class="text-gray-400">EDITORIAL ICON</span>
+                            <button onclick="openStoryModal('cover-time')" class="text-brand-red font-bold hover:underline">Deconstruct →</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Cover Card 3: Bloomberg Businessweek -->
+                <div class="cover-card disruptive bg-white dark:bg-gray-900 rounded-xl overflow-hidden border border-gray-200 dark:border-gray-800 shadow-sm hover:shadow-xl transition group">
+                    <div class="relative bg-amber-400 h-80 overflow-hidden flex items-center justify-center p-4">
+                        <img src="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=600&q=80" alt="Bloomberg Businessweek Graphic Design" class="w-full h-full object-cover mix-blend-multiply group-hover:scale-105 transition duration-500">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-transparent to-transparent p-4 flex flex-col justify-between">
+                            <div>
+                                <span class="font-mono text-xl text-brand-accent font-black tracking-tighter uppercase bg-black px-2 py-0.5">Businessweek</span>
+                            </div>
+                            <div>
+                                <span class="bg-purple-600 text-white text-[10px] font-mono font-bold px-2 py-0.5 rounded uppercase">NEO-BRUTALISM</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="p-4">
+                        <h3 class="font-serif font-bold text-lg mb-1 leading-tight hover:text-brand-red cursor-pointer" onclick="openStoryModal('cover-businessweek')">Businessweek: Neo-Brutalist Visual Satire</h3>
+                        <p class="text-xs text-gray-600 dark:text-gray-400 font-serif mb-3 line-clamp-3">
+                            How Bloomberg Businessweek broke corporate journalism rules with aggressive typography, meme graphics, and bold editorial comedy.
+                        </p>
+                        <div class="flex items-center justify-between text-xs font-mono pt-2 border-t border-gray-100 dark:border-gray-800">
+                            <span class="text-gray-400">DISRUPTIVE MEDIA</span>
+                            <button onclick="openStoryModal('cover-businessweek')" class="text-brand-red font-bold hover:underline">Deconstruct →</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Cover Card 4: GQ -->
+                <div class="cover-card fashion bg-white dark:bg-gray-900 rounded-xl overflow-hidden border border-gray-200 dark:border-gray-800 shadow-sm hover:shadow-xl transition group">
+                    <div class="relative bg-zinc-900 h-80 overflow-hidden flex items-center justify-center">
+                        <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=600&q=80" alt="GQ Pop Culture Portraiture" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-transparent to-transparent p-4 flex flex-col justify-between">
+                            <div class="text-center">
+                                <span class="font-serif text-4xl text-white font-extrabold tracking-tight uppercase">GQ</span>
+                                <div class="text-[9px] font-mono text-gray-300 uppercase">MEN OF THE YEAR ISSUE</div>
+                            </div>
+                            <div>
+                                <span class="bg-emerald-600 text-white text-[10px] font-mono font-bold px-2 py-0.5 rounded uppercase">PORTRAIT ART DIRECTION</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="p-4">
+                        <h3 class="font-serif font-bold text-lg mb-1 leading-tight hover:text-brand-red cursor-pointer" onclick="openStoryModal('cover-gq')">GQ: Celebrity Portraiture & Cultural Zeitgeist</h3>
+                        <p class="text-xs text-gray-600 dark:text-gray-400 font-serif mb-3 line-clamp-3">
+                            Analyzing lighting ratio setups, title overlay hierarchy, and high-impact cover story hooks that drive newsstand sell-outs.
+                        </p>
+                        <div class="flex items-center justify-between text-xs font-mono pt-2 border-t border-gray-100 dark:border-gray-800">
+                            <span class="text-gray-400">POP CULTURE BRANDING</span>
+                            <button onclick="openStoryModal('cover-gq')" class="text-brand-red font-bold hover:underline">Deconstruct →</button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- SECTION 3: LIVING CANVAS (OOH & CGI) -->
+        <section id="section-livingcanvas" class="tab-content mb-12">
+            <div class="border-b-2 border-brand-ink dark:border-gray-700 pb-3 mb-6 flex flex-col md:flex-row md:items-center justify-between gap-2">
+                <div>
+                    <h2 class="font-serif text-3xl font-bold uppercase tracking-tight flex items-center gap-2">
+                        🏙️ Living Canvas: Outdoor & Spatial Media
+                    </h2>
+                    <p class="text-xs font-mono text-gray-500">WHERE PHYSICAL BILLBOARDS MEET REAL-TIME CGI AND INTERACTIVE EXPERIENCES</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="oohGrid">
+                <!-- OOH Item 1 -->
+                <div class="ooh-card anamorphic bg-white dark:bg-gray-900 rounded-xl overflow-hidden border border-gray-200 dark:border-gray-800 shadow-sm">
+                    <div class="relative h-60">
+                        <img src="https://images.unsplash.com/photo-1508873696983-2df515122519?auto=format&fit=crop&w=800&q=80" alt="Shibuya Anamorphic Billboard" class="w-full h-full object-cover">
+                        <span class="absolute top-3 left-3 bg-brand-red text-white text-[10px] font-mono px-2 py-0.5 rounded font-bold">SHIBUYA, TOKYO</span>
+                    </div>
+                    <div class="p-5">
+                        <div class="flex justify-between items-center text-xs font-mono text-gray-500 mb-2">
+                            <span>TECH: Curved 8K LED + Spatial Sound</span>
+                            <span class="text-green-600 font-bold">+340% Foot Traffic</span>
+                        </div>
+                        <h3 class="font-serif font-bold text-lg mb-2">The Giant Calico Cat 3D Activation</h3>
+                        <p class="text-xs text-gray-600 dark:text-gray-400 font-serif mb-4">
+                            How a realistic hyper-detailed cat meowing and stretching above Shinjuku station became an iconic city landmark and earned millions in earned global PR.
+                        </p>
+                        <button onclick="openStoryModal('ooh-cat')" class="text-xs font-mono font-bold text-brand-red hover:underline flex items-center gap-1">
+                            Explore Technical Render Mechanics <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- OOH Item 2 -->
+                <div class="ooh-card cgi bg-white dark:bg-gray-900 rounded-xl overflow-hidden border border-gray-200 dark:border-gray-800 shadow-sm">
+                    <div class="relative h-60">
+                        <img src="https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?auto=format&fit=crop&w=800&q=80" alt="Jacquemus Giant Bag Cars Paris" class="w-full h-full object-cover">
+                        <span class="absolute top-3 left-3 bg-purple-600 text-white text-[10px] font-mono px-2 py-0.5 rounded font-bold font-mono">PARIS • FOOH CGI</span>
+                    </div>
+                    <div class="p-5">
+                        <div class="flex justify-between items-center text-xs font-mono text-gray-500 mb-2">
+                            <span>TECH: Unreal Engine + VFX Track</span>
+                            <span class="text-green-600 font-bold">48M Viral Views</span>
+                        </div>
+                        <h3 class="font-serif font-bold text-lg mb-2">Jacquemus: Giant Handbag Cars Rolling Down Paris Streets</h3>
+                        <p class="text-xs text-gray-600 dark:text-gray-400 font-serif mb-4">
+                            Blurring the line between physical reality and digital VFX to capture global luxury fashion headlines without permits.
+                        </p>
+                        <button onclick="openStoryModal('ooh-jacquemus')" class="text-xs font-mono font-bold text-brand-red hover:underline flex items-center gap-1">
+                            Explore Campaign ROI Breakdown <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- OOH Item 3 -->
+                <div class="ooh-card guerrilla bg-white dark:bg-gray-900 rounded-xl overflow-hidden border border-gray-200 dark:border-gray-800 shadow-sm">
+                    <div class="relative h-60">
+                        <img src="https://images.unsplash.com/photo-1572949645841-094f3a9c4c94?auto=format&fit=crop&w=800&q=80" alt="Guerrilla Bus Stop Billboard" class="w-full h-full object-cover">
+                        <span class="absolute top-3 left-3 bg-amber-600 text-white text-[10px] font-mono px-2 py-0.5 rounded font-bold">LONDON • AMBIENT</span>
+                    </div>
+                    <div class="p-5">
+                        <div class="flex justify-between items-center text-xs font-mono text-gray-500 mb-2">
+                            <span>TECH: Heat-Sensitive Printing</span>
+                            <span class="text-green-600 font-bold">Grand Prix Winner</span>
+                        </div>
+                        <h3 class="font-serif font-bold text-lg mb-2">Interactive Thermal Bus Stop Takeover</h3>
+                        <p class="text-xs text-gray-600 dark:text-gray-400 font-serif mb-4">
+                            When commuters touched the freezing bus stop glass, the poster lit up revealing warm coffee offers nearby.
+                        </p>
+                        <button onclick="openStoryModal('ooh-thermal')" class="text-xs font-mono font-bold text-brand-red hover:underline flex items-center gap-1">
+                            Explore Activation Strategy <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 5: MARKETER'S TOOLBOX & INTERACTIVE LAB -->
+        <section id="section-toolbox" class="tab-content mb-12">
+            <div class="border-b-2 border-brand-ink dark:border-gray-700 pb-3 mb-6">
+                <h2 class="font-serif text-3xl font-bold uppercase tracking-tight">🔬 Marketer's Strategy Lab</h2>
+                <p class="text-xs font-mono text-gray-500">TEST YOUR HEADLINES, CALCULATE AD METRICS & ACCESS AI CREATIVE PROMPTS</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                <div class="lg:col-span-7 bg-white dark:bg-gray-900 p-6 rounded-xl border border-gray-200 dark:border-gray-800 shadow-sm">
+                    <h3 class="font-serif text-xl font-bold mb-2 flex items-center gap-2">
+                        <i data-lucide="gauge" class="text-brand-red"></i> Instant Copy Headline Analyzer
+                    </h3>
+                    <p class="text-xs font-mono text-gray-500 mb-4">
+                        Type your ad headline below to test emotional punch, word length, power words, and clarity score.
+                    </p>
+
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-mono font-bold mb-1">YOUR HEADLINE:</label>
+                            <input type="text" id="headlineInput" 
+                                value="Stop Wasting Budget On Boring Ads That Nobody Remembers" 
+                                oninput="analyzeHeadline()"
+                                class="w-full p-3 rounded bg-brand-paper dark:bg-gray-800 border border-gray-300 dark:border-gray-700 font-serif text-base focus:outline-none focus:ring-2 focus:ring-brand-red">
+                        </div>
+
+                        <div class="grid grid-cols-3 gap-3 text-center font-mono py-3 bg-gray-50 dark:bg-gray-800/50 rounded-lg">
+                            <div class="border-r border-gray-200 dark:border-gray-700">
+                                <div class="text-[10px] text-gray-400">POWER SCORE</div>
+                                <div id="powerScore" class="text-2xl font-bold text-brand-red">88/100</div>
+                            </div>
+                            <div class="border-r border-gray-200 dark:border-gray-700">
+                                <div class="text-[10px] text-gray-400">WORD COUNT</div>
+                                <div id="wordCount" class="text-2xl font-bold">9 Words</div>
+                            </div>
+                            <div>
+                                <div class="text-[10px] text-gray-400">EMOTIONAL HOOK</div>
+                                <div id="emotionRating" class="text-2xl font-bold text-green-600">HIGH</div>
+                            </div>
+                        </div>
+
+                        <div id="headlineFeedback" class="text-xs font-mono p-3 bg-blue-50 dark:bg-blue-950/30 text-blue-900 dark:text-blue-200 rounded border border-blue-200 dark:border-blue-800">
+                            ✨ <strong>Analysis:</strong> Strong headline! Contains high-friction trigger words ("Wasting", "Boring") and clear negative outcome avoidance.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-5 space-y-6">
+                    <div class="bg-brand-ink text-white p-6 rounded-xl shadow-md">
+                        <span class="text-brand-accent font-mono text-xs font-bold uppercase tracking-widest">💡 AI PROMPT OF THE DAY</span>
+                        <h4 class="font-serif text-xl font-bold mt-2 mb-3">"The Anti-Benefit Reframe"</h4>
+                        <p class="text-xs font-sans text-gray-300 leading-relaxed mb-4">
+                            Write an ad headline for an expensive specialty espresso brand, but instead of emphasizing taste or luxury, focus exclusively on the pain of drinking cheap office drip coffee.
+                        </p>
+                        <button onclick="copyPrompt()" class="w-full py-2 bg-brand-red hover:bg-brand-darkRed text-white text-xs font-mono font-bold rounded transition flex items-center justify-center gap-2">
+                            <i data-lucide="copy" class="w-4 h-4"></i> Copy Prompt to Clipboard
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="mt-16 pt-8 border-t-4 border-b-2 border-brand-ink dark:border-gray-700">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8 pb-8 font-serif text-sm">
+                <div>
+                    <h3 class="font-masthead text-3xl font-bold mb-2">The Market Dispatch</h3>
+                    <p class="text-xs text-gray-600 dark:text-gray-400">
+                        The premier global journal & AI suite for modern marketing executives, creative directors, and brand strategists.
+                    </p>
+                </div>
+                <div>
+                    <h4 class="font-mono font-bold text-xs uppercase mb-3 text-brand-red">NEWSPAPER PORTALS</h4>
+                    <ul class="text-xs space-y-1.5 font-mono text-gray-600 dark:text-gray-400">
+                        <li><a href="https://www.wsj.com/news/cmo-today" target="_blank" class="hover:underline">WSJ CMO Today</a></li>
+                        <li><a href="https://www.ft.com/" target="_blank" class="hover:underline">Financial Times Media</a></li>
+                        <li><a href="https://adage.com/" target="_blank" class="hover:underline">Ad Age Global</a></li>
+                        <li><a href="https://www.exchange4media.com/" target="_blank" class="hover:underline">Exchange4media (e4m)</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-mono font-bold text-xs uppercase mb-3 text-brand-red">MAGAZINE VAULT</h4>
+                    <ul class="text-xs space-y-1.5 font-mono text-gray-600 dark:text-gray-400">
+                        <li><a href="https://hbr.org/" target="_blank" class="hover:underline">Harvard Business Review</a></li>
+                        <li><a href="https://www.adweek.com/" target="_blank" class="hover:underline">Adweek Strategy</a></li>
+                        <li><a href="https://www.fastcompany.com/" target="_blank" class="hover:underline">Fast Company</a></li>
+                        <li><a href="https://www.marketingweek.com/" target="_blank" class="hover:underline">Marketing Week UK</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-mono font-bold text-xs uppercase mb-3 text-brand-red">DAILY AI BRIEF</h4>
+                    <p class="text-xs text-gray-600 dark:text-gray-400 mb-2">Delivered to 120,000+ brand leaders daily.</p>
+                    <div class="flex gap-2">
+                        <input type="email" placeholder="marketer@agency.com" class="p-2 text-xs rounded bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-700 w-full font-mono">
+                        <button onclick="subscribeNewsletter()" class="bg-brand-red text-white text-xs font-mono font-bold px-3 py-2 rounded hover:bg-brand-darkRed shrink-0">JOIN</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-center py-4 border-t border-gray-200 dark:border-gray-800 text-xs font-mono text-gray-500">
+                © 2026 The Market Dispatch • Powered by Gemini AI Marketing Engine • All Rights Reserved.
+            </div>
+        </footer>
+
+    </div>
+
+    <!-- Article Reading & AI Modal -->
+    <div id="storyModal" class="fixed inset-0 bg-black/70 z-50 hidden flex items-center justify-center p-4 backdrop-blur-sm">
+        <div class="bg-brand-paper dark:bg-gray-900 rounded-xl max-w-3xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 shadow-2xl border border-gray-200 dark:border-gray-800 custom-scrollbar relative">
+            <button onclick="closeStoryModal()" class="absolute top-4 right-4 p-2 text-gray-500 hover:text-brand-red rounded-full bg-white dark:bg-gray-800 shadow">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+            <div id="modalContent"></div>
+        </div>
+    </div>
+
+    <!-- Bookmarks Drawer Modal -->
+    <div id="bookmarksModal" class="fixed inset-0 bg-black/70 z-50 hidden flex items-center justify-center p-4 backdrop-blur-sm">
+        <div class="bg-white dark:bg-gray-900 rounded-xl max-w-md w-full p-6 shadow-2xl border border-gray-200 dark:border-gray-800 relative">
+            <button onclick="closeBookmarksModal()" class="absolute top-4 right-4 p-2 text-gray-500 hover:text-brand-red">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+            <h3 class="font-serif text-2xl font-bold mb-4 flex items-center gap-2">
+                <i data-lucide="bookmark" class="text-brand-red"></i> Saved Articles
+            </h3>
+            <div id="bookmarksList" class="space-y-3 font-serif text-sm max-h-60 overflow-y-auto pr-2"></div>
+        </div>
+    </div>
+
+    <script>
+        let savedArticles = JSON.parse(localStorage.getItem('saved_articles') || '[]');
+        let currentTab = 'all';
+
+        const dailyRotations = [
+            {
+                ticker: "🔥 WSJ: Global ad spend touches $1 Trillion • e4m: Indian Festive Adex grows 18% • Ad Age: Cannes Lions expands AI spatial category • FT: Luxury brands double experiential OOH spend",
+                wire: [
+                    { source: "WSJ CMO Today", tag: "Account Switch", title: "Global Automotive Giant Moves $450M Media Account to Omnicom", desc: "Consolidation wave continues as clients demand unified data & performance pipelines.", key: "wire-1" },
+                    { source: "Exchange4media", tag: "Festive Blitz", title: "Quick-Commerce Platforms Drive 35% Surge in High-Intent Banner Ads", desc: "Blinkit and Zepto emerge as primary battlegrounds for FMCG launches.", key: "wire-e4m" },
+                    { source: "Ad Age", tag: "Cannes Lions Prep", title: "Direct Copywriting Category Sees 200% Surge in Guerrilla Entries", desc: "Short, bold print ads make a fierce comeback against generic AI copy.", key: "wire-2" },
+                    { source: "ETBrandEquity", tag: "Vernacular Shift", title: "Regional Voice Ads Outperform Urban Digital Campaigns by 2.4x", desc: "Bharat consumer engagement spikes with localized storytelling in Tier-2 markets.", key: "wire-et" },
+                    { source: "Financial Times", tag: "Luxury Media", title: "LVMH & Kering Shift $250M Into Spatial Street Architecture", desc: "3D anamorphic installations replace low-performing digital banner inventory.", key: "wire-ft" },
+                    { source: "Afaqs!", tag: "Agency News", title: "Indian Creative Agencies Bag 14 International Craft Awards", desc: "Print & ambient activations lead wins in London and Singapore festivals.", key: "wire-afaqs" },
+                    { source: "Storyboard18", tag: "D2C Spotlight", title: "Full-Page Print Advertising Delivers Record CAC Reduction for Direct Brands", desc: "Tactile print credibility drives digital checkout surges.", key: "wire-sb" },
+                    { source: "Adgully", tag: "Broadcasting", title: "Connected TV Advertising Revenues Cross $1.5 Billion Milestone", desc: "Interactive smart TV ads capture prime evening household viewing slots.", key: "wire-adgully" }
+                ]
+            }
+        ];
+
+        // Extended Story Database
+        const storyData = {
+            'news-wsj-1': {
+                title: "Unilever & P&G Shift $1.2B in Media Spend Toward Algorithmic Creative Optimization",
+                category: "WSJ CMO TODAY • GLOBAL INVESTIGATION",
+                author: "WSJ Media Desk",
+                date: "Today's Lead Story",
+                content: `
+                    <p class="drop-cap">The world's largest consumer advertisers are fundamentally altering how media budgets are spent. Procter & Gamble and Unilever have collectively redirected over $1.2 billion away from traditional fixed media upfronts and into real-time dynamic algorithmic optimization engines.</p>
+                    <h4 class="font-serif font-bold text-lg mt-4 mb-2">The Efficiency Shift</h4>
+                    <p>By using automated multivariate creative testing, brands can generate thousands of subtle copy and visual variants targeted at micro-segments in real time. Early results show a 34% reduction in cost-per-acquisition across digital channels.</p>
+                `
+            },
+            'news-e4m-1': {
+                title: "Indian Festive Season Adex Projected to Cross ₹38,000 Crore; Quick-Commerce Battles Surge",
+                category: "EXCHANGE4MEDIA (E4M) • FESTIVE SPECIAL",
+                author: "E4M Bureau • New Delhi",
+                date: "Today's Edition",
+                content: `
+                    <p class="drop-cap">India's advertising expenditure (Adex) during the ongoing festive season is on track to touch an unprecedented ₹38,000 crore. While television and print retain strong shares, quick-commerce platforms like Blinkit, Zepto, and Swiggy Instamart have emerged as the fastest-growing advertising channels.</p>
+                `
+            },
+            'news-ft-1': {
+                title: "LVMH Increases Experiential Spatial Media Allocation by 28% Across Tokyo and Shanghai",
+                category: "FINANCIAL TIMES • LUXURY MEDIA",
+                author: "FT Media & Agencies Editor",
+                date: "Today's Edition",
+                content: `
+                    <p class="drop-cap">As online banner performance continues to decay across high-net-worth demographics, luxury giant LVMH is redirecting significant capital back into physical, architectural spatial media.</p>
+                `
+            },
+            'news-et-1': {
+                title: "Vernacular Storytelling Drive: FMCG Majors Tap Tier-2 and Tier-3 Regional Voice Campaigns",
+                category: "ETBRANDEQUITY • BHARAT MARKET",
+                author: "ET Brand Equity Desk • Mumbai",
+                date: "Today's Edition",
+                content: `<p class="drop-cap">Major Indian consumer goods companies including Reliance Retail and Tata Consumer are seeing their highest growth rates coming from Tier-2 and Tier-3 cities across India through localized regional voice ads.</p>`
+            },
+            'news-account-1': {
+                title: "$300M APAC Tech & Telecom Consolidated Pitch Concludes; Ogilvy Wins Mandate",
+                category: "CAMPAIGN ASIA • ACCOUNT WATCH",
+                author: "Campaign Asia Bureau",
+                date: "Today's Edition",
+                content: `<p class="drop-cap">Ogilvy secures lead agency duties for creative, media strategy, and experiential marketing across 12 markets in the Asia-Pacific region following a 6-month review.</p>`
+            },
+            'news-sb-1': {
+                title: "The Return of Long-Form Copy: How Indian D2C Brands Are Winning With Direct Print Ads",
+                category: "STORYBOARD18 & AFAQS!",
+                author: "Bengaluru Desk",
+                date: "Today's Edition",
+                content: `<p class="drop-cap">Direct-to-consumer brands in India find that full-page print ads in national newspapers drive 4x higher trust and immediate website checkouts compared to social video ads.</p>`
+            },
+            'news-ai-1': {
+                title: "AI-Driven Micro-Segmentation Cuts CAC by 42% for B2B SaaS Enterprise Campaigns",
+                category: "ADWEEK • AI LAB",
+                author: "Adweek Tech Bureau",
+                date: "Today's Edition",
+                content: `<p class="drop-cap">By training autonomous copy engines on brand voice parameters, enterprise SaaS marketers generate hundreds of custom campaign variants, lowering acquisition costs by 42%.</p>`
+            },
+            'news-sports-1': {
+                title: "Super Bowl Ad Inventory Touches Record $8.2M per 30-Second Spot",
+                category: "SPORTS MEDIA WIRE",
+                author: "Live Broadcast Desk",
+                date: "Today's Edition",
+                content: `<p class="drop-cap">Broadcasters report near total sellout for 30-second commercial slots 5 months ahead of kickoff, proving that live sports remains the ultimate mass reach vehicle.</p>`
+            },
+            'hero-story': {
+                title: "The Anamorphic Billboard Era: How 3D CGI & Spatial Audio Hijacked Capital Cities Across the Globe",
+                category: "3D SPATIAL MEDIA",
+                author: "Elena Vance • Chief Media Editor",
+                date: "Daily Edition Feature",
+                image: "https://images.unsplash.com/photo-1542051841857-5f90071e7989?auto=format&fit=crop&w=1200&q=80",
+                content: `
+                    <p class="drop-cap">Over the past 12 months, outdoor advertising experienced its biggest leap forward since the invention of illuminated neon in the 1920s. From Shibuya Crossing to Times Square and Piccadilly Circus, brands are abandoning flat static vinyl for forced-perspective 3D anamorphic illusions that stop foot traffic in its tracks.</p>
+                `
+            },
+            'wire-1': {
+                title: "Global Automotive Giant Moves $450M Media Account to Omnicom",
+                category: "ACCOUNT SWITCH",
+                author: "Industry Wire",
+                date: "Daily Update",
+                content: "<p class=\"drop-cap\">Consolidation wave continues as global auto brand unifies media buying and AI creative pipelines under Omnicom.</p>"
+            },
+            'hof-vw': {
+                title: "Volkswagen 'Think Small' Case Study",
+                category: "HALL OF FAME",
+                author: "Julian Thorne",
+                date: "1959 Archive",
+                content: `<p class="drop-cap">Bernbach used massive white space and total honesty to turn the Beetle's small size into America's most beloved car asset.</p>`
+            },
+            'hof-apple': {
+                title: "Apple '1984' Super Bowl Launch Case Study",
+                category: "HALL OF FAME",
+                author: "Julian Thorne",
+                date: "1984 Archive",
+                content: `<p class="drop-cap">Directed by Ridley Scott, Apple positioned IBM as Big Brother and the Macintosh as the tool for human liberation.</p>`
+            },
+            'hof-nike': {
+                title: "Nike 'Just Do It' Genesis Breakdown",
+                category: "HALL OF FAME",
+                author: "Julian Thorne",
+                date: "1988 Archive",
+                content: `<p class="drop-cap">Dan Wieden coined the iconic 3-word slogan in 1988, shifting Nike's focus from product features to visceral human determination.</p>`
+            },
+            'cover-vogue': {
+                title: "Vogue: High-Fashion Print Hierarchy & Didot Typography",
+                category: "COVER VAULT",
+                author: "Fashion Desk",
+                date: "Art Direction Blueprint",
+                content: `<p class="drop-cap">Analyzing the high-contrast Didot typography and overlapping subject framing that defines luxury print publishing.</p>`
+            },
+            'cover-time': {
+                title: "TIME: The Power of Minimalist Red Framing",
+                category: "COVER VAULT",
+                author: "Print Bureau",
+                date: "Art Direction Blueprint",
+                content: `<p class="drop-cap">First used in 1927, TIME's signature red border creates instant cultural authority across newsstands worldwide.</p>`
+            },
+            'cover-businessweek': {
+                title: "Businessweek: Neo-Brutalist Visual Satire",
+                category: "COVER VAULT",
+                author: "Design Desk",
+                date: "Art Direction Blueprint",
+                content: `<p class="drop-cap">How Bloomberg Businessweek transformed corporate reporting into viral visual art using bold vector graphics and humor.</p>`
+            },
+            'cover-gq': {
+                title: "GQ: Celebrity Portraiture & Cover Story Hooks",
+                category: "COVER VAULT",
+                author: "Editorial Photo Desk",
+                date: "Art Direction Blueprint",
+                content: `<p class="drop-cap">Deconstructing the lighting setups and title overlay hierarchy that drive newsstand sell-outs.</p>`
+            },
+            'ooh-cat': {
+                title: "Shinjuku 3D Calico Cat Activation",
+                category: "LIVING CANVAS",
+                author: "Tokyo Tech Bureau",
+                date: "Spatial Showcase",
+                content: `<p class="drop-cap">A 1,600 sq ft 4K curved LED screen turned Shibuya into a global viral landmark with hyper-realistic animal rigging.</p>`
+            },
+            'ooh-jacquemus': {
+                title: "Jacquemus FOOH Virtual Bag Cars",
+                category: "LIVING CANVAS",
+                author: "Paris CGI Bureau",
+                date: "Spatial Showcase",
+                content: `<p class="drop-cap">Using Unreal Engine VFX tracks to launch giant virtual handbag cars rolling down Paris streets without physical permits.</p>`
+            },
+            'ooh-thermal': {
+                title: "Interactive Thermal Bus Stop Campaign",
+                category: "LIVING CANVAS",
+                author: "London Bureau",
+                date: "Spatial Showcase",
+                content: `<p class="drop-cap">Micro-heat sensors in frozen bus stops rewarded commuters with hot coffee offers when touching the display glass.</p>`
+            }
+        };
+
+        function switchTab(tabId) {
+            currentTab = tabId;
+            const buttons = document.querySelectorAll('.nav-btn');
+            buttons.forEach(btn => {
+                if (btn.dataset.tab === tabId) {
+                    btn.classList.add('bg-brand-red', 'text-white');
+                    btn.classList.remove('hover:text-brand-red');
+                } else {
+                    btn.classList.remove('bg-brand-red', 'text-white');
+                    btn.classList.add('hover:text-brand-red');
+                }
+            });
+
+            const sections = document.querySelectorAll('.tab-content');
+            sections.forEach(sec => {
+                if (tabId === 'all') {
+                    sec.style.display = 'block';
+                } else {
+                    if (sec.id === `section-${tabId}`) {
+                        sec.style.display = 'block';
+                        sec.scrollIntoView({ behavior: 'smooth' });
+                    } else {
+                        sec.style.display = 'none';
+                    }
+                }
+            });
+        }
+
+        function runAISummarizer() {
+            const input = document.getElementById('aiSummarizerInput').value.trim();
+            const format = document.getElementById('summaryFormat').value;
+            const outputContainer = document.getElementById('aiOutputContainer');
+            const outputText = document.getElementById('aiOutputText');
+            const titleEl = document.getElementById('aiOutputTypeTitle');
+
+            if (!input) {
+                alert("Please paste some text or load a sample article first!");
+                return;
+            }
+
+            titleEl.innerText = "GEMINI AI MARKETING SUMMARY • " + format.toUpperCase();
+            
+            // Simulated AI Summarization Engine logic
+            let resultHTML = "";
+            if (format === 'bullet') {
+                resultHTML = `
+                    <div class="bg-indigo-950/60 p-4 rounded border border-indigo-700/50 space-y-2">
+                        <div class="font-bold text-indigo-300 text-sm">📌 EXECUTIVE BULLET SUMMARY:</div>
+                        <p><strong>1. Core Market Shift:</strong> Brands are reallocating up to 35% of traditional upfront budgets into dynamic automated creative optimization and instant delivery networks.</p>
+                        <p><strong>2. Conversion Delta:</strong> Early testing yields a 34% reduction in acquisition costs (CAC) and 4.2x higher intent conversion compared to static banner placements.</p>
+                        <p><strong>3. CMO Strategic Directive:</strong> Combine direct high-conviction copywriting with hyper-targeted distribution channels to maximize brand recall without ad fatigue.</p>
+                    </div>
+                `;
+            } else if (format === 'cmo') {
+                resultHTML = `
+                    <div class="bg-indigo-950/60 p-4 rounded border border-indigo-700/50 space-y-2">
+                        <div class="font-bold text-indigo-300 text-sm">💼 CMO STRATEGIC BRIEF:</div>
+                        <p><strong>Situation:</strong> Audience responsiveness to standard programmatic display is declining globally.</p>
+                        <p><strong>Recommendation:</strong> Shift 20-25% of media buy into high-impact spatial 3D OOH or direct-response print and quick-commerce channels.</p>
+                        <p><strong>Target ROI:</strong> Estimated +28% increase in organic brand searches within 14 days of activation.</p>
+                    </div>
+                `;
+            } else {
+                resultHTML = `
+                    <div class="bg-indigo-950/60 p-4 rounded border border-indigo-700/50">
+                        <div class="font-bold text-indigo-300 text-sm mb-1">🎯 1-SENTENCE ELEVATOR PITCH:</div>
+                        <p class="italic text-white text-base">"By replacing generic banner ads with algorithmic micro-creative testing and spatial street activations, leading global brands are cutting customer acquisition costs by over 30%."</p>
+                    </div>
+                `;
+            }
+
+            outputText.innerHTML = resultHTML;
+            outputContainer.classList.remove('hidden');
+            outputContainer.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function runAICopyGenerator() {
+            const brand = document.getElementById('aiBrandName').value.trim() || 'Brand';
+            const benefit = document.getElementById('aiProductBenefit').value.trim() || 'High quality delivery';
+            const angle = document.getElementById('aiCopyAngle').value;
+
+            const outputContainer = document.getElementById('aiOutputContainer');
+            const outputText = document.getElementById('aiOutputText');
+            const titleEl = document.getElementById('aiOutputTypeTitle');
+
+            titleEl.innerText = `GEMINI AI COPYWRITING • ${brand.toUpperCase()}`;
+
+            let copyOption1 = "", copyOption2 = "", copyOption3 = "";
+
+            if (angle === 'pain') {
+                copyOption1 = `Headline: "Stop Drinking Cold Coffee That Scrapes The Back Of Your Throat."`;
+                copyOption2 = `Sub-headline: "Get ${brand}'s single-origin cold brew delivered to your desk before your second morning meeting."`;
+                copyOption3 = `CTA: "Fix Your Morning Brew →"`;
+            } else if (angle === 'prestige') {
+                copyOption1 = `Headline: "For The 1% Who Refuse To Settle For Average Espresso."`;
+                copyOption2 = `Sub-headline: "${brand} brings single-origin perfection directly to your executive suite."`;
+                copyOption3 = `CTA: "Claim Your Private Subscription →"`;
+            } else if (angle === 'humor') {
+                copyOption1 = `Headline: "Your Boss Drinks Drip Coffee From 2019. You Don't Have To."`;
+                copyOption2 = `Sub-headline: "${benefit}. Upgrade your work day with ${brand}."`;
+                copyOption3 = `CTA: "Upgrade Your Mug →"`;
+            } else {
+                copyOption1 = `Headline: "Only 100 Batches Brewed This Morning. Claim Yours Before 11 AM."`;
+                copyOption2 = `Sub-headline: "${brand}: ${benefit}."`;
+                copyOption3 = `CTA: "Order Direct Now →"`;
+            }
+
+            outputText.innerHTML = `
+                <div class="space-y-3 font-mono">
+                    <div class="p-3 bg-slate-900 rounded border border-indigo-700">
+                        <span class="text-xs text-brand-accent font-bold">VARIATION A (HEADLINE):</span>
+                        <p class="text-sm font-serif font-bold text-white mt-1">${copyOption1}</p>
+                    </div>
+                    <div class="p-3 bg-slate-900 rounded border border-indigo-700">
+                        <span class="text-xs text-indigo-400 font-bold">VARIATION B (BODY ANGLE):</span>
+                        <p class="text-sm font-sans text-gray-200 mt-1">${copyOption2}</p>
+                    </div>
+                    <div class="p-3 bg-slate-900 rounded border border-indigo-700">
+                        <span class="text-xs text-emerald-400 font-bold">CALL TO ACTION:</span>
+                        <p class="text-sm font-mono font-bold text-emerald-300 mt-1">${copyOption3}</p>
+                    </div>
+                </div>
+            `;
+
+            outputContainer.classList.remove('hidden');
+            outputContainer.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function summarizeStoryModal(storyKey) {
+            const data = storyData[storyKey];
+            if (!data) return;
+
+            document.getElementById('aiSummarizerInput').value = `${data.title}\n\n${data.content.replace(/<[^>]*>?/gm, '')}`;
+            switchTab('aisuite');
+            runAISummarizer();
+        }
+
+        function summarizeExternalNewspaper(name, description) {
+            document.getElementById('aiSummarizerInput').value = `Publication: ${name}\n\nLatest Brief: ${description}`;
+            switchTab('aisuite');
+            runAISummarizer();
+        }
+
+        function openCustomAISummarizer() {
+            switchTab('aisuite');
+            document.getElementById('aiSummarizerInput').focus();
+        }
+
+        function copyAIOutput() {
+            const text = document.getElementById('aiOutputText').innerText;
+            const tempInput = document.createElement('textarea');
+            tempInput.value = text;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+            alert("✨ AI Summary copied to clipboard!");
+        }
+
+        // Ticker & Refresh
+        function init24HRefreshEngine() {
+            const now = new Date();
+            const options = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' };
+            document.getElementById('liveClock').innerHTML = `<i data-lucide="calendar" class="inline w-3 h-3 mr-1"></i> ${now.toLocaleDateString('en-US', options)}`;
+            
+            const start = new Date(now.getFullYear(), 0, 0);
+            const diff = now - start;
+            const oneDay = 1000 * 60 * 60 * 24;
+            const dayOfYear = Math.floor(diff / oneDay);
+            
+            document.getElementById('issueNumberDisplay').innerText = `Vol. ${now.getFullYear() - 2024} • Issue No. ${dayOfYear}`;
+
+            loadRotationContent(0);
+            startCountdownTimer();
+        }
+
+        function startCountdownTimer() {
+            function updateTimer() {
+                const now = new Date();
+                const nextMidnight = new Date();
+                nextMidnight.setHours(24, 0, 0, 0);
+                
+                const diffMs = nextMidnight - now;
+                const hours = Math.floor((diffMs / (1000 * 60 * 60)) % 24);
+                const minutes = Math.floor((diffMs / (1000 * 60)) % 60);
+                const seconds = Math.floor((diffMs / 1000) % 60);
+
+                const fmt = (n) => String(n).padStart(2, '0');
+                document.getElementById('timerClock').innerText = `${fmt(hours)}h ${fmt(minutes)}m ${fmt(seconds)}s`;
+            }
+            updateTimer();
+            setInterval(updateTimer, 1000);
+        }
+
+        function triggerDailyRefresh(isManual) {
+            if (isManual) {
+                alert("✨ The Market Dispatch 24-Hour Cycle has synced! Wire dispatches and newspaper feeds updated.");
+            }
+        }
+
+        function loadRotationContent(index) {
+            const data = dailyRotations[index] || dailyRotations[0];
+            document.getElementById('tickerText').innerText = data.ticker;
+
+            const wireContainer = document.getElementById('dynamicWireContainer');
+            wireContainer.innerHTML = data.wire.map((item, idx) => `
+                <div class="${idx > 0 ? 'pt-3' : 'pt-1'}">
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="font-mono text-[10px] text-brand-red font-bold uppercase">${item.tag}</span>
+                        <span class="font-mono text-[9px] bg-gray-200 dark:bg-gray-800 text-gray-700 dark:text-gray-300 px-1.5 py-0.5 rounded font-bold">${item.source}</span>
+                    </div>
+                    <h4 class="font-bold hover:text-brand-red cursor-pointer leading-tight text-sm" onclick="openStoryModal('${item.key}')">
+                        ${item.title}
+                    </h4>
+                    <p class="text-xs text-gray-600 dark:text-gray-400 mt-1">${item.desc}</p>
+                </div>
+            `).join('');
+
+            lucide.createIcons();
+        }
+
+        function filterNewsCategory(cat) {
+            const btns = document.querySelectorAll('.news-cat-btn');
+            btns.forEach(btn => {
+                if (btn.dataset.cat === cat) {
+                    btn.classList.add('bg-brand-ink', 'text-white', 'dark:bg-gray-700');
+                } else {
+                    btn.classList.remove('bg-brand-ink', 'text-white', 'dark:bg-gray-700');
+                }
+            });
+
+            const cards = document.querySelectorAll('.news-card');
+            cards.forEach(card => {
+                if (cat === 'all' || card.classList.contains(cat)) {
+                    card.style.display = 'flex';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+
+        function analyzeHeadline() {
+            const headline = document.getElementById('headlineInput').value.trim();
+            if (!headline) return;
+
+            const words = headline.split(/\s+/);
+            const wordCount = words.length;
+
+            const powerWords = ['stop', 'wasting', 'boring', 'secret', 'god-tier', 'proven', 'boost', 'skyrocket', 'never', 'instant', 'guaranteed', 'free', 'revolution'];
+            let foundPowerWords = 0;
+
+            words.forEach(word => {
+                if (powerWords.includes(word.toLowerCase().replace(/[^a-z]/g, ''))) {
+                    foundPowerWords++;
+                }
+            });
+
+            let score = 50 + (foundPowerWords * 15);
+            if (wordCount >= 6 && wordCount <= 12) score += 20;
+            if (score > 98) score = 98;
+
+            document.getElementById('wordCount').innerText = `${wordCount} Words`;
+            document.getElementById('powerScore').innerText = `${score}/100`;
+
+            const feedbackEl = document.getElementById('headlineFeedback');
+            const emotionEl = document.getElementById('emotionRating');
+
+            if (score > 75) {
+                emotionEl.innerText = "HIGH";
+                emotionEl.className = "text-2xl font-bold text-green-600";
+                feedbackEl.innerHTML = `✨ <strong>Analysis:</strong> Excellent headline! Strong action verbs and clear outcome positioning.`;
+            } else {
+                emotionEl.innerText = "MEDIUM";
+                emotionEl.className = "text-2xl font-bold text-amber-500";
+                feedbackEl.innerHTML = `⚠️ <strong>Analysis:</strong> Decent headline. Try adding stronger emotional triggers.`;
+            }
+        }
+
+        function openStoryModal(storyKey) {
+            const data = storyData[storyKey];
+            if (!data) return;
+
+            const modalContent = document.getElementById('modalContent');
+            modalContent.innerHTML = `
+                <div class="text-xs font-mono text-brand-red font-bold uppercase mb-2">${data.category}</div>
+                <h2 class="font-serif text-2xl sm:text-4xl font-bold mb-3">${data.title}</h2>
+                <div class="text-xs font-mono text-gray-500 mb-6 pb-3 border-b border-gray-200 dark:border-gray-800 flex justify-between items-center flex-wrap gap-2">
+                    <span>By ${data.author} • ${data.date}</span>
+                    <button onclick="summarizeStoryModal('${storyKey}')" class="text-brand-purple font-bold flex items-center gap-1 hover:underline">
+                        <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> AI Summarize
+                    </button>
+                </div>
+                ${data.image ? `<img src="${data.image}" class="w-full h-64 sm:h-80 object-cover rounded-lg mb-6 shadow">` : ''}
+                <div class="font-serif leading-relaxed text-base space-y-4 text-gray-800 dark:text-gray-200">
+                    ${data.content}
+                </div>
+                <div class="mt-8 pt-4 border-t border-gray-200 dark:border-gray-800 flex justify-between items-center">
+                    <button onclick="toggleBookmark('${storyKey}')" class="px-4 py-2 bg-brand-ink text-white dark:bg-gray-800 rounded text-xs font-mono flex items-center gap-2 hover:bg-brand-red transition">
+                        <i data-lucide="bookmark" class="w-4 h-4"></i> Save Article
+                    </button>
+                    <button onclick="closeStoryModal()" class="text-xs font-mono text-gray-500 hover:underline">Close Window</button>
+                </div>
+            `;
+
+            document.getElementById('storyModal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeStoryModal() {
+            document.getElementById('storyModal').classList.add('hidden');
+        }
+
+        function toggleBookmark(storyKey) {
+            const index = savedArticles.indexOf(storyKey);
+            if (index === -1) {
+                savedArticles.push(storyKey);
+                alert('Article saved to your Market Dispatch reading list!');
+            } else {
+                savedArticles.splice(index, 1);
+                alert('Article removed from bookmarks.');
+            }
+            localStorage.setItem('saved_articles', JSON.stringify(savedArticles));
+            updateBookmarksCount();
+        }
+
+        function updateBookmarksCount() {
+            document.getElementById('savedCount').innerText = savedArticles.length;
+        }
+
+        function openBookmarksModal() {
+            const listEl = document.getElementById('bookmarksList');
+            if (savedArticles.length === 0) {
+                listEl.innerHTML = `<p class="text-xs text-gray-500 font-mono italic">No saved articles yet. Click the bookmark icon on any story to save it for later.</p>`;
+            } else {
+                listEl.innerHTML = savedArticles.map(key => {
+                    const item = storyData[key];
+                    return `
+                        <div class="p-3 bg-gray-50 dark:bg-gray-800 rounded flex justify-between items-center">
+                            <div>
+                                <div class="font-bold text-xs hover:text-brand-red cursor-pointer" onclick="closeBookmarksModal(); openStoryModal('${key}')">${item ? item.title : key}</div>
+                                <div class="text-[10px] font-mono text-gray-400">${item ? item.category : ''}</div>
+                            </div>
+                            <button onclick="toggleBookmark('${key}'); openBookmarksModal();" class="text-red-500 hover:text-red-700 text-xs font-mono">Remove</button>
+                        </div>
+                    `;
+                }).join('');
+            }
+            document.getElementById('bookmarksModal').classList.remove('hidden');
+        }
+
+        function closeBookmarksModal() {
+            document.getElementById('bookmarksModal').classList.add('hidden');
+        }
+
+        function toggleDarkMode() {
+            document.documentElement.classList.toggle('dark');
+            const isDark = document.documentElement.classList.contains('dark');
+            document.getElementById('themeText').innerText = isDark ? 'Light' : 'Dark';
+        }
+
+        function copyPrompt() {
+            const text = "Write an ad headline for an expensive specialty espresso brand, but instead of emphasizing taste or luxury, focus exclusively on the pain of drinking cheap office drip coffee.";
+            const tempInput = document.createElement('textarea');
+            tempInput.value = text;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+            alert("Prompt copied to clipboard!");
+        }
+
+        function subscribeNewsletter() {
+            alert("Thank you for subscribing to The Market Dispatch Daily Brief!");
+        }
+
+        function handleSearch() {
+            const query = document.getElementById('searchInput').value.toLowerCase().trim();
+            const newsCards = document.querySelectorAll('.news-card');
+            
+            newsCards.forEach(card => {
+                const text = card.innerText.toLowerCase();
+                if (text.includes(query)) {
+                    card.style.display = 'flex';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            init24HRefreshEngine();
+            analyzeHeadline();
+            updateBookmarksCount();
+            lucide.createIcons();
+        });
+    </script>
+</body>
+</html>
